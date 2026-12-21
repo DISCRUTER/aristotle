@@ -1,0 +1,44 @@
+[
+  {
+    "id": "learning",
+    "name": "Learning Track (Beginner)",
+    "subtitle": "Concept-First Foundations",
+    "description": "Build intuition from the ground up: start with complexity and core containers before advancing to trees, graphs, and dynamic programming.",
+    "steps": [
+      { "topicId": "arrays-strings", "title": "Arrays & Strings", "focus": "Contiguous memory, indexing, slicing", "priority": "Core" },
+      { "topicId": "hash-maps", "title": "Hash Maps & Sets", "focus": "O(1) lookups, frequency counting", "priority": "Core" },
+      { "topicId": "two-pointers", "title": "Two Pointers", "focus": "Sorted array pairs, in-place ops", "priority": "Core" },
+      { "topicId": "sliding-window", "title": "Sliding Window", "focus": "Contiguous subarray optimization", "priority": "Core" },
+      { "topicId": "binary-search", "title": "Binary Search", "focus": "Halving sorted & monotonic spaces", "priority": "Core" },
+      { "topicId": "linked-lists", "title": "Linked Lists", "focus": "Pointer manipulation, dummy heads", "priority": "Core" },
+      { "topicId": "stacks-queues", "title": "Stacks & Queues", "focus": "LIFO/FIFO, deque operations", "priority": "Core" },
+      { "topicId": "trees-bst", "title": "Trees & BSTs", "focus": "Traversals, recursion on structure", "priority": "Core" },
+      { "topicId": "heaps", "title": "Heaps / Priority Queues", "focus": "Min-heap, heapq, top-K", "priority": "High" },
+      { "topicId": "bfs-dfs", "title": "BFS & DFS", "focus": "Graph & grid exploration", "priority": "Core" },
+      { "topicId": "graphs", "title": "Graphs", "focus": "Adjacency lists, cycles, connectivity", "priority": "High" },
+      { "topicId": "dynamic-programming", "title": "Dynamic Programming", "focus": "Memoization & tabulation", "priority": "High" }
+    ]
+  },
+  {
+    "id": "interview",
+    "name": "Interview Focus Track (Sprint)",
+    "subtitle": "High-ROI Pattern-First Revision",
+    "description": "Blind 75 / NeetCode 150 style grouping prioritized by real-world interview frequency. Master the highest-leverage patterns first.",
+    "steps": [
+      { "topicId": "hash-maps", "title": "Hash Maps & Sets", "focus": "Frequency maps, complements, grouping", "priority": "Core" },
+      { "topicId": "two-pointers", "title": "Two Pointers", "focus": "3Sum, trapping water, palindromes", "priority": "Core" },
+      { "topicId": "sliding-window", "title": "Sliding Window", "focus": "Variable/fixed window substrings", "priority": "Core" },
+      { "topicId": "binary-search", "title": "Binary Search", "focus": "Search on answer, rotated arrays", "priority": "Core" },
+      { "topicId": "monotonic-stack", "title": "Monotonic Stack", "focus": "Next greater element, histograms", "priority": "High" },
+      { "topicId": "bfs-dfs", "title": "BFS & DFS", "focus": "Shortest unweighted path, islands", "priority": "Core" },
+      { "topicId": "trees-bst", "title": "Trees & BSTs", "focus": "LCA, serialization, diameters", "priority": "Core" },
+      { "topicId": "top-k-elements", "title": "Top K Elements", "focus": "Heapq, quickselect, streaming median", "priority": "High" },
+      { "topicId": "merge-intervals", "title": "Merge Intervals", "focus": "Sorting by start, overlapping ranges", "priority": "High" },
+      { "topicId": "backtracking", "title": "Recursion & Backtracking", "focus": "Subsets, permutations, pruning", "priority": "High" },
+      { "topicId": "topological-sort", "title": "Topological Sort", "focus": "Kahn's algorithm, prerequisites", "priority": "High" },
+      { "topicId": "dynamic-programming", "title": "Dynamic Programming", "focus": "1D/2D states, knapsack, LIS", "priority": "Core" },
+      { "topicId": "union-find", "title": "Union-Find", "focus": "Connected components, cycle detection", "priority": "Bonus" },
+      { "topicId": "tries", "title": "Tries", "focus": "Prefix search, word dictionaries", "priority": "Bonus" }
+    ]
+  }
+]
