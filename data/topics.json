@@ -1,0 +1,2853 @@
+[
+  {
+    "id": "arrays-strings",
+    "title": "Arrays & Strings",
+    "category": "data-structures",
+    "shortDesc": "Contiguous memory sequences with O(1) index access, dynamic resizing, slicing, and in-place manipulation.",
+    "complete": true,
+    "tags": [
+      "list",
+      "str",
+      "indexing",
+      "slicing",
+      "in-place",
+      "amortized O(1)"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "An array stores elements side-by-side in contiguous memory, which means the computer can calculate the exact memory address of index i using a single addition (`base + i * element_size`) — giving true O(1) random access. Python's `list` is a dynamic array: it stores object pointers and over-allocates capacity so appending at the end is amortized O(1). Python's `str` is an immutable sequence of Unicode code points: any modification creates a brand-new string.",
+      "analogy": {
+        "title": "Row of Numbered Lockers vs. Engraved Stone Tablets",
+        "text": "A dynamic array is like a row of lockers next to each other: jumping straight to locker #42 takes one step, but squeezing a new locker into spot #3 forces everyone from #3 onward to shift down. A Python string is like text carved into stone — to change one letter, you carve a new tablet."
+      },
+      "whenToUse": [
+        "You need O(1) random access by index or fast cache-friendly sequential scans.",
+        "Building dynamic lists by appending to the end (amortized O(1)).",
+        "In-place reordering or partitioning using read/write indices (O(1) extra space).",
+        "Using strings as dictionary keys or sets (since strings are immutable and hashable)."
+      ],
+      "whenNotToUse": [
+        "Frequent insertions or deletions at the front or middle (use `collections.deque` for front ops or a linked list given a node pointer).",
+        "Repeated string concatenation with `+=` in a loop over large inputs (collect in a `list` and call `''.join(parts)` once)."
+      ]
+    },
+    "revisionSummary": "Dynamic array (`list`): index O(1), append O(1) amort., insert/pop(0) O(n). Strings are immutable: collect chars in a list and `''.join()`. Beware `[[0]*m]*n` shallow aliasing.",
+    "triggers": [
+      {
+        "signal": "Modify array in-place / O(1) extra space",
+        "tryApproach": "Read/write pointers or swap-partitioning",
+        "example": "Move Zeroes (LC 283)"
+      },
+      {
+        "signal": "Build or transform a string over many iterations",
+        "tryApproach": "Append pieces to list, then \"\".join()",
+        "example": "Reverse Words in a String (LC 151)"
+      },
+      {
+        "signal": "Product/sum except self without division",
+        "tryApproach": "Left prefix pass + right suffix pass",
+        "example": "Product of Array Except Self (LC 238)"
+      },
+      {
+        "signal": "Rotate array or matrix in-place",
+        "tryApproach": "Reverse segments (or transpose + reverse rows)",
+        "example": "Rotate Array (LC 189)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Index Access / Update (a[i])",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Direct pointer offset arithmetic."
+      },
+      {
+        "operation": "Append (a.append(x))",
+        "best": "O(1)",
+        "average": "O(1) amort.",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Over-allocation resizes infrequently; total cost across n appends is O(n)."
+      },
+      {
+        "operation": "Pop from end (a.pop())",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "No elements need shifting."
+      },
+      {
+        "operation": "Insert / Delete at index k",
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Shifts n - k elements; O(1) only at end."
+      },
+      {
+        "operation": "Slice (a[i:j])",
+        "best": "O(j - i)",
+        "average": "O(j - i)",
+        "worst": "O(n)",
+        "space": "O(j - i)",
+        "note": "Always allocates a shallow copy."
+      },
+      {
+        "operation": "Linear Search (x in a)",
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Convert to a set for repeated lookups."
+      }
+    ],
+    "templates": [
+      {
+        "title": "In-Place Read/Write Partition (Move Zeroes)",
+        "description": "Write pointer tracks where the next non-zero belongs; preserves relative order in O(n) time, O(1) space.",
+        "code": "def move_zeroes(nums: list[int]) -> None:\n    write = 0\n    for read in range(len(nums)):\n        if nums[read] != 0:\n            nums[write], nums[read] = nums[read], nums[write]\n            write += 1"
+      },
+      {
+        "title": "Prefix & Suffix Product (No Division)",
+        "description": "Two linear passes compute the product of all elements except nums[i] in O(1) extra space (excluding output).",
+        "code": "def product_except_self(nums: list[int]) -> list[int]:\n    n = len(nums)\n    ans = [1] * n\n    prefix = 1\n    for i in range(n):\n        ans[i] = prefix\n        prefix *= nums[i]\n    suffix = 1\n    for i in range(n - 1, -1, -1):\n        ans[i] *= suffix\n        suffix *= nums[i]\n    return ans"
+      },
+      {
+        "title": "Safe String Building & Rotation",
+        "description": "Use list + \"\".join() for O(n) string building; rotate array right by k via 3 reversals.",
+        "code": "def rotate(nums: list[int], k: int) -> None:\n    n = len(nums)\n    if n == 0:\n        return\n    k %= n\n    def rev(l: int, r: int) -> None:\n        while l < r:\n            nums[l], nums[r] = nums[r], nums[l]\n            l += 1\n            r -= 1\n    rev(0, n - 1)\n    rev(0, k - 1)\n    rev(k, n - 1)"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "2D list multiplication aliases rows!",
+        "detail": "`grid = [[0] * cols] * rows` creates `rows` references to the SAME inner list. Mutating `grid[0][1]` mutates every row!",
+        "snippet": "grid = [[0] * cols for _ in range(rows)]  # safe"
+      },
+      {
+        "title": "Slicing copies O(k) memory",
+        "detail": "Writing `nums[1:]` inside a recursive function copies the entire tail at every call, turning O(n) into O(n²). Pass `(left, right)` indices instead."
+      },
+      {
+        "title": "Negative indexing wraps around silently",
+        "detail": "In Python, `nums[-1]` accesses the last element rather than throwing an error. Guard `if idx >= 0:` when walking backward!"
+      },
+      {
+        "title": "String concatenation in loops",
+        "detail": "Repeated `s += ch` can be O(n²) when references prevent CPython's in-place optimization. Always build a list and call `''.join(parts)`."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting `k %= len(nums)` (or empty array check) when rotating arrays.",
+      "Modifying a list while iterating directly over it (skips elements after removal).",
+      "Assuming `nums.reverse()` returns a new list — it mutates in-place and returns `None` (use `reversed(nums)` or `nums[::-1]`).",
+      "Overlooking integer/Unicode edge cases (empty string, whitespace-only, single element)."
+    ]
+  },
+  {
+    "id": "hash-maps",
+    "title": "Hash Maps & Sets",
+    "category": "data-structures",
+    "shortDesc": "O(1) average-time key-value lookups, membership tests, frequency counting, and grouping.",
+    "complete": true,
+    "tags": [
+      "dict",
+      "set",
+      "Counter",
+      "defaultdict",
+      "O(1) lookup",
+      "hashing"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "Hash maps (`dict`) and hash sets (`set`) turn linear O(n) scans into O(1) average-time lookups. Under the hood, a hash function converts an immutable key into an integer index inside a bucket array. When two keys land in the same bucket (a collision), Python resolves it via open addressing (probing). Because Python resizes the table before it gets too full (load factor ≤ 2/3), expected lookup, insert, and delete stay O(1) — making hashing the #1 tool to drop O(n²) brute force down to O(n).",
+      "analogy": {
+        "title": "Library Call Numbers vs. Walking Every Shelf",
+        "text": "Searching an unsorted array is like walking down every aisle of a library until you spot a book. A hash map computes the exact shelf number straight from the book's title so you walk directly to it in one step."
+      },
+      "whenToUse": [
+        "Checking whether an element or complement has been seen before (Two Sum, Contains Duplicate).",
+        "Counting occurrences of characters, numbers, or sub-patterns (anagrams, frequency maps).",
+        "Grouping items that share a canonical signature (sorted word or 26-int count tuple).",
+        "Caching intermediate results for memoization or O(1) state lookups (LRU Cache)."
+      ],
+      "whenNotToUse": [
+        "You need elements maintained in sorted order or fast predecessor/range queries (use sorting, bisect, heaps, or balanced BSTs).",
+        "Memory is strictly constrained to O(1) extra space and you can exploit array indices or sorting instead.",
+        "Keys are unhashable/mutable (lists, dicts, sets) and cannot be converted cleanly to tuples or frozensets."
+      ]
+    },
+    "revisionSummary": "Trade O(n) space for O(1) avg lookup/insert/delete (open addressing + resizing). Prefer `Counter`, `defaultdict(list)`, and tuple keys. Beware unhashable keys, `defaultdict` auto-insertion, and `{1: \"a\", True: \"b\"}`.",
+    "triggers": [
+      {
+        "signal": "Find pair / target sum / complement",
+        "tryApproach": "Store seen value -> index in dict",
+        "example": "Two Sum (LC 1)"
+      },
+      {
+        "signal": "Check duplicates / seen before",
+        "tryApproach": "Hash Set for O(1) membership",
+        "example": "Contains Duplicate (LC 217)"
+      },
+      {
+        "signal": "Anagrams / same character frequency",
+        "tryApproach": "collections.Counter or 26-int tuple key",
+        "example": "Group Anagrams (LC 49)"
+      },
+      {
+        "signal": "Count subarrays with exact sum k (with negatives)",
+        "tryApproach": "Prefix sum + frequency dict seeded {0: 1}",
+        "example": "Subarray Sum Equals K (LC 560)"
+      },
+      {
+        "signal": "Longest consecutive run in unsorted array",
+        "tryApproach": "Hash Set; start counting only when (x - 1) not in set",
+        "example": "Longest Consecutive Sequence (LC 128)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Lookup (key in d)",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Worst case only under severe hash collisions (CP note: Python randomizes string hashes via PYTHONHASHSEED, but integer hashes equal themselves)."
+      },
+      {
+        "operation": "Insert / Update",
+        "best": "O(1)",
+        "average": "O(1) amort.",
+        "worst": "O(n)",
+        "space": "O(n)",
+        "note": "Dynamic resizing keeps load factor bounded (≤ 2/3)."
+      },
+      {
+        "operation": "Delete (del d[k])",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Use d.pop(k, None) to avoid KeyError."
+      },
+      {
+        "operation": "Iteration (d.items())",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Python 3.7+ guarantees insertion order."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Complement Lookup (Two Sum Pattern)",
+        "description": "Single-pass O(n) scan checking whether the required complement already exists before inserting.",
+        "code": "def two_sum(nums: list[int], target: int) -> list[int]:\n    seen: dict[int, int] = {}  # value -> index\n    for i, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return [seen[need], i]\n        seen[num] = i\n    return []"
+      },
+      {
+        "title": "Canonical Key Grouping (Anagrams)",
+        "description": "Use a 26-element count tuple as a dict key to avoid O(k log k) sorting per string.",
+        "code": "from collections import defaultdict\n\ndef group_anagrams(strs: list[str]) -> list[list[str]]:\n    groups: dict[tuple[int, ...], list[str]] = defaultdict(list)\n    for s in strs:\n        count = [0] * 26\n        for ch in s:\n            count[ord(ch) - ord('a')] += 1\n        groups[tuple(count)].append(s)\n    return list(groups.values())"
+      },
+      {
+        "title": "Prefix Sum + Frequency Map",
+        "description": "Count contiguous subarrays summing to k even when negative numbers exist.",
+        "code": "from collections import defaultdict\n\ndef subarray_sum(nums: list[int], k: int) -> int:\n    counts: dict[int, int] = defaultdict(int)\n    counts[0] = 1  # empty prefix before index 0\n    prefix = 0\n    ans = 0\n    for num in nums:\n        prefix += num\n        ans += counts[prefix - k]\n        counts[prefix] += 1\n    return ans"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Only hashable (immutable) keys allowed",
+        "detail": "Lists and sets cannot be dict keys. Convert a list to `tuple(lst)` or a set to `frozenset(s)` first.",
+        "snippet": "key = tuple(count)  # works! count alone raises TypeError"
+      },
+      {
+        "title": "defaultdict auto-inserts on read!",
+        "detail": "Checking `if d[missing] == 0:` silently creates `missing: 0`, inflating `len(d)` and breaking `missing in d`. Use `d.get(k, 0)` when reading without mutating."
+      },
+      {
+        "title": "dict preserves insertion order (3.7+)",
+        "detail": "Iteration is deterministic, and `collections.OrderedDict` adds O(1) `move_to_end()` and `popitem(last=False)` for LRU caches."
+      },
+      {
+        "title": "True == 1 and False == 0 as keys",
+        "detail": "In Python, `hash(True) == hash(1)` and `True == 1`, so `{1: \"a\", True: \"b\"}` has length 1."
+      },
+      {
+        "title": "Anti-hash hacks in competitive programming",
+        "detail": "In Python, `hash(int)` is the integer itself. On adversarial tests (e.g., Codeforces), XOR integer keys with a random constant `rand = random.getrandbits(64)` to prevent O(n²) collision hacks."
+      },
+      {
+        "title": "Mutable default argument trap",
+        "detail": "Never write `def f(seen={}):` — default dicts are shared across calls! Always default to `None`."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting to seed `{0: 1}` in Prefix Sum + Hash Map problems (misses subarrays starting at index 0).",
+      "Reusing the same element twice in Two Sum (check `need in seen` BEFORE inserting `seen[num] = i`).",
+      "Mutating a dict or set while iterating over it (raises `RuntimeError: dictionary changed size during iteration`).",
+      "Leaving zero-count keys inside a frequency dict when comparing `len(counts)` or `d1 == d2` (delete keys when count hits 0, or use `Counter` where missing keys behave as 0).",
+      "Ignoring empty input or single-element arrays when building frequency maps."
+    ]
+  },
+  {
+    "id": "linked-lists",
+    "title": "Linked Lists",
+    "category": "data-structures",
+    "shortDesc": "Node-based linear chains with O(1) pointer insertion/removal, dummy sentinel heads, and reversal patterns.",
+    "complete": true,
+    "tags": [
+      "node",
+      "pointer",
+      "dummy head",
+      "reverse",
+      "doubly linked"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "A linked list stores data inside independent node objects scattered in memory, where each node points to the next (`node.next`) and, in a doubly linked list, also to the previous (`node.prev`). You trade away O(1) random indexing in exchange for O(1) insertion and deletion once you already hold a pointer to the neighboring node. Almost every linked-list bug vanishes when you use a **dummy sentinel node** (`dummy = ListNode(0, head)`) so the head is treated identically to every other node.",
+      "analogy": {
+        "title": "Scavenger Hunt Clues",
+        "text": "Each clue only tells you where the next clue is hidden. You cannot teleport to clue #10 without following clues #1 through #9, but slipping a new clue between #3 and #4 only requires rewriting clue #3."
+      },
+      "whenToUse": [
+        "Frequent O(1) inserts or deletes when you already have a reference to the node (LRU Cache doubly linked list).",
+        "Pointer-rewiring interview problems (reverse, merge sorted lists, partition, remove nth from end).",
+        "When you want O(1) extra space traversal without allocating arrays."
+      ],
+      "whenNotToUse": [
+        "You need O(1) index access or binary search (use an array).",
+        "Cache locality / raw throughput matters (arrays are dramatically faster on modern CPUs)."
+      ]
+    },
+    "revisionSummary": "Use `dummy = ListNode(0, head)` to eliminate head edge cases. Reverse with `prev, curr`, saving `nxt = curr.next` BEFORE rewiring. Guard every `.next` with `None` checks.",
+    "triggers": [
+      {
+        "signal": "Delete / insert / reorder nodes (may affect head)",
+        "tryApproach": "Dummy sentinel node + prev/curr",
+        "example": "Remove Nth From End (LC 19)"
+      },
+      {
+        "signal": "Reverse full list or sublist [l, r]",
+        "tryApproach": "Iterative prev/curr/nxt rewiring",
+        "example": "Reverse Linked List (LC 206)"
+      },
+      {
+        "signal": "Merge two or K sorted linked lists",
+        "tryApproach": "Dummy tail builder (+ min-heap for K)",
+        "example": "Merge Two Sorted Lists (LC 21)"
+      },
+      {
+        "signal": "O(1) get/put LRU Cache",
+        "tryApproach": "Hash Map + Doubly Linked List",
+        "example": "LRU Cache (LC 146)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Access by index",
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Must walk pointers sequentially."
+      },
+      {
+        "operation": "Insert / Delete at head",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Just rewire head pointer."
+      },
+      {
+        "operation": "Insert / Delete at known node",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Singly linked needs prev node; doubly linked does not."
+      },
+      {
+        "operation": "Reverse in-place",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Iterative is O(1) space; recursive uses O(n) call stack."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Iterative Reverse (O(1) Space)",
+        "description": "Always save nxt = curr.next before flipping curr.next = prev so you never drop the rest of the list.",
+        "code": "def reverse_list(head):\n    prev, curr = None, head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev, curr = curr, nxt\n    return prev"
+      },
+      {
+        "title": "Dummy Sentinel Head (Remove Nth From End)",
+        "description": "Advance fast by n steps, then walk slow & fast together until fast.next is None.",
+        "code": "def remove_nth_from_end(head, n: int):\n    dummy = ListNode(0, head)\n    slow = fast = dummy\n    for _ in range(n):\n        fast = fast.next\n    while fast.next:\n        slow = slow.next\n        fast = fast.next\n    slow.next = slow.next.next\n    return dummy.next"
+      },
+      {
+        "title": "Merge Two Sorted Lists",
+        "description": "Use a dummy head and moving tail pointer; attach whichever non-empty list remains at the end.",
+        "code": "def merge_two_lists(l1, l2):\n    dummy = tail = ListNode(0)\n    while l1 and l2:\n        if l1.val <= l2.val:\n            tail.next, l1 = l1, l1.next\n        else:\n            tail.next, l2 = l2, l2.next\n        tail = tail.next\n    tail.next = l1 or l2\n    return dummy.next"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Tuple unpacking evaluates RHS before LHS left-to-right",
+        "detail": "Writing `curr.next, prev, curr = prev, curr, curr.next` works in Python, while `curr, curr.next = curr.next, prev` crashes if `curr` becomes `None` first! Using explicit `nxt = curr.next` is safer and clearer."
+      },
+      {
+        "title": "Guard every .next access",
+        "detail": "Accessing `None.next` throws `AttributeError`. Always check `while fast and fast.next:` before jumping two steps."
+      },
+      {
+        "title": "Recursion limit on long lists",
+        "detail": "A linked list of 10⁵ nodes will hit Python's default recursion limit (1000) in recursive reversal. Prefer iterative pointer loops."
+      }
+    ],
+    "pitfalls": [
+      "Returning `head` instead of `dummy.next` after modifying or deleting the first node.",
+      "Losing the tail reference by overwriting `curr.next` before saving `nxt = curr.next`.",
+      "Creating an accidental cycle when splitting or reversing a sublist (forgetting to terminate old tail with `None`).",
+      "Forgetting empty list (`head is None`) and single-node list (`head.next is None`) edge cases."
+    ]
+  },
+  {
+    "id": "stacks-queues",
+    "title": "Stacks & Queues",
+    "category": "data-structures",
+    "shortDesc": "LIFO stacks and FIFO queues powering parsing, undo history, level-order traversal, and scheduling.",
+    "complete": true,
+    "tags": [
+      "LIFO",
+      "FIFO",
+      "deque",
+      "parentheses",
+      "expression parsing"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "A **Stack** is Last-In, First-Out (LIFO): items are added and removed from the same end (the top). It naturally mirrors function call frames, nested brackets, and backtracking. A **Queue** is First-In, First-Out (FIFO): items enter at the back and leave from the front, mirroring fair waiting lines and BFS layers. In Python, use a regular `list` as a stack (`append`/`pop`) and `collections.deque` as a queue (`append`/`popleft`).",
+      "analogy": {
+        "title": "Stack of Plates vs. Coffee Shop Line",
+        "text": "A stack lets you grab only the last plate set on top. A queue serves the person who has been waiting the longest at the front."
+      },
+      "whenToUse": [
+        "Stack: matching nested brackets/tags, evaluating postfix expressions, simulating recursion iteratively, undo history.",
+        "Queue: BFS shortest path in unweighted graphs, task scheduling, fixed-size sliding buffers."
+      ],
+      "whenNotToUse": [
+        "You need fast random access by index or sorted retrieval (use array, heap, or BST).",
+        "Never use `list.pop(0)` as a queue — it shifts the whole array in O(n) time!"
+      ]
+    },
+    "revisionSummary": "Stack: Python `list` (`append`/`pop` O(1)). Queue: `collections.deque` (`append`/`popleft` O(1)). Check `if stack:` before popping or peeking `stack[-1]`.",
+    "triggers": [
+      {
+        "signal": "Balanced brackets / nested HTML / paths",
+        "tryApproach": "Stack matching openers & closers",
+        "example": "Valid Parentheses (LC 20)"
+      },
+      {
+        "signal": "Evaluate arithmetic / RPN expressions",
+        "tryApproach": "Stack of operands (and operators)",
+        "example": "Evaluate Reverse Polish Notation (LC 150)"
+      },
+      {
+        "signal": "Track min/max alongside push & pop in O(1)",
+        "tryApproach": "Auxiliary stack storing running min",
+        "example": "Min Stack (LC 155)"
+      },
+      {
+        "signal": "Process elements in exact arrival order / level-by-level",
+        "tryApproach": "Queue (`collections.deque`)",
+        "example": "Number of Recent Calls (LC 933)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Stack Push / Pop / Peek",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(n)",
+        "note": "Operating at the tail of Python list is amortized O(1)."
+      },
+      {
+        "operation": "Queue Enqueue / Dequeue (deque)",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(n)",
+        "note": "Implemented as a doubly-linked list of fixed blocks."
+      },
+      {
+        "operation": "Naive list.pop(0) (AVOID)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Shifts every remaining item left by 1."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Matching Pairs (Valid Parentheses)",
+        "description": "Map each closing bracket to its matching opener; verify stack is empty at the end.",
+        "code": "def is_valid(s: str) -> bool:\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack: list[str] = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack"
+      },
+      {
+        "title": "O(1) Min Stack",
+        "description": "Pair each pushed value with the minimum value at or below it in the stack.",
+        "code": "class MinStack:\n    def __init__(self):\n        self.stack: list[tuple[int, int]] = []  # (val, min_so_far)\n\n    def push(self, val: int) -> None:\n        curr_min = val if not self.stack else min(val, self.stack[-1][1])\n        self.stack.append((val, curr_min))\n\n    def pop(self) -> None:\n        self.stack.pop()\n\n    def top(self) -> int:\n        return self.stack[-1][0]\n\n    def get_min(self) -> int:\n        return self.stack[-1][1]"
+      },
+      {
+        "title": "FIFO Queue with deque",
+        "description": "Strictly O(1) push on the right and pop on the left.",
+        "code": "from collections import deque\n\nq: deque[int] = deque()\nq.append(10)          # enqueue O(1)\nq.append(20)\nfront = q.popleft()   # dequeue O(1) -> 10"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Avoid list.pop(0) AND queue.Queue",
+        "detail": "`list.pop(0)` is O(n). `queue.Queue` is built for multi-threading and pays locking overhead on every op. Always use `collections.deque` in algorithms."
+      },
+      {
+        "title": "Deque indexing in the middle is O(n)",
+        "detail": "While `dq[0]` and `dq[-1]` are O(1), random access `dq[i]` walks blocks linearly — don't use `deque` when you need random indexing."
+      },
+      {
+        "title": "Empty check before pop/peek",
+        "detail": "`stack[-1]` or `stack.pop()` raises `IndexError` when empty. Use `if stack:` (Python truthiness is O(1))."
+      }
+    ],
+    "pitfalls": [
+      "Returning `True` in Valid Parentheses without checking `not stack` (fails on `\"(((\"`).",
+      "Operand order in expression evaluation: when popping `b = stack.pop(); a = stack.pop()`, subtraction/division is `a - b` and `a / b`, NOT `b - a`.",
+      "In Python, integer division `-3 // 2 == -2` (floors toward -∞); LeetCode RPN expects truncation toward 0: `int(a / b)`."
+    ]
+  },
+  {
+    "id": "trees-bst",
+    "title": "Trees & BSTs",
+    "category": "data-structures",
+    "shortDesc": "Hierarchical acyclic graphs, recursive DFS traversals (pre/in/post-order), BFS level order, and BST properties.",
+    "complete": true,
+    "tags": [
+      "binary tree",
+      "BST",
+      "recursion",
+      "inorder",
+      "preorder",
+      "postorder",
+      "LCA"
+    ],
+    "estimatedMinutes": 50,
+    "learn": {
+      "overview": "A tree is a connected graph with no cycles (`V - 1` edges). In a **binary tree**, each node has at most two children (`left`, `right`). Because every subtree is itself a smaller tree, recursion is extraordinarily clean: solve the problem for `left`, solve it for `right`, and combine at the root. A **Binary Search Tree (BST)** adds an ordering invariant: every value in `node.left` is strictly smaller than `node.val`, and every value in `node.right` is strictly larger — meaning an **inorder traversal** visits values in sorted order and balanced search runs in O(log n).",
+      "analogy": {
+        "title": "Company Org Chart",
+        "text": "The CEO is the root, managers are internal nodes, and individual contributors with no reports are leaves. Asking \"how deep is the company?\" means asking every director how deep their team is, taking the maximum, and adding 1."
+      },
+      "whenToUse": [
+        "Hierarchical structures (file systems, DOM, org charts, expression trees).",
+        "DFS traversal choices: Preorder (root first — serialize/copy), Inorder (left-root-right — sorted BST), Postorder (bottom-up — height, diameter, delete).",
+        "BFS level-order when questions ask about rows, widths, or minimum depth."
+      ],
+      "whenNotToUse": [
+        "Unbalanced BSTs with sorted insertions degrade to a linked list of height O(n). (Python has no built-in self-balancing BST in stdlib; in CP use `sortedcontainers.SortedList` or coordinate compression + Fenwick tree.)"
+      ]
+    },
+    "revisionSummary": "Preorder: Root→L→R (serialize). Inorder: L→Root→R (sorted BST). Postorder: L→R→Root (height/LCA/diameter). Validate BST by passing `(lo, hi)` bounds down — never just check immediate children!",
+    "triggers": [
+      {
+        "signal": "Height / balance / diameter / subtree sum",
+        "tryApproach": "Post-order DFS (compute children first)",
+        "example": "Diameter of Binary Tree (LC 543)"
+      },
+      {
+        "signal": "Level-by-level / right side view / min depth",
+        "tryApproach": "BFS with snapshot `for _ in range(len(q)):`",
+        "example": "Binary Tree Level Order (LC 102)"
+      },
+      {
+        "signal": "Kth smallest / sorted values in BST",
+        "tryApproach": "Inorder DFS (iterative or recursive)",
+        "example": "Kth Smallest Element in BST (LC 230)"
+      },
+      {
+        "signal": "Validate BST",
+        "tryApproach": "DFS carrying strict `(lo, hi)` bounds",
+        "example": "Validate BST (LC 98)"
+      },
+      {
+        "signal": "Lowest Common Ancestor (LCA)",
+        "tryApproach": "Post-order: return node if p/q found; split point is LCA",
+        "example": "LCA of Binary Tree (LC 236)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "BST Search / Insert / Delete",
+        "best": "O(log n)",
+        "average": "O(log n)",
+        "worst": "O(n)",
+        "space": "O(h)",
+        "note": "Worst case O(n) on a skewed chain."
+      },
+      {
+        "operation": "DFS Traversal (Pre/In/Post)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(h)",
+        "note": "h = tree height: O(log n) balanced, O(n) skewed."
+      },
+      {
+        "operation": "BFS Level-Order Traversal",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(w)",
+        "note": "w = max width, up to n/2 at bottom level."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Validate BST with Global Bounds",
+        "description": "Passing (lo, hi) catches deep violations like a right-left grandchild smaller than the root.",
+        "code": "def is_valid_bst(root) -> bool:\n    def dfs(node, lo: float, hi: float) -> bool:\n        if not node:\n            return True\n        if not (lo < node.val < hi):\n            return False\n        return dfs(node.left, lo, node.val) and dfs(node.right, node.val, hi)\n    return dfs(root, float('-inf'), float('inf'))"
+      },
+      {
+        "title": "Level-Order BFS (Snapshot Level Size)",
+        "description": "Process exactly len(q) nodes per loop iteration to group values by depth.",
+        "code": "from collections import deque\n\ndef level_order(root) -> list[list[int]]:\n    if not root:\n        return []\n    q = deque([root])\n    ans: list[list[int]] = []\n    while q:\n        level: list[int] = []\n        for _ in range(len(q)):\n            node = q.popleft()\n            level.append(node.val)\n            if node.left: q.append(node.left)\n            if node.right: q.append(node.right)\n        ans.append(level)\n    return ans"
+      },
+      {
+        "title": "Lowest Common Ancestor (Binary Tree)",
+        "description": "If both left and right subtrees find a target, current node is their split point (LCA).",
+        "code": "def lowest_common_ancestor(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left = lowest_common_ancestor(root.left, p, q)\n    right = lowest_common_ancestor(root.right, p, q)\n    if left and right:\n        return root\n    return left or right"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Updating outer accumulator in nested DFS",
+        "detail": "Assigning `best = max(best, x)` inside a nested function creates a local variable and raises `UnboundLocalError` unless you declare `nonlocal best`."
+      },
+      {
+        "title": "Empty root check first",
+        "detail": "In BFS, writing `q = deque([root])` when `root is None` crashes on `node.val`. Always guard `if not root: return ...`."
+      },
+      {
+        "title": "Skewed trees can hit RecursionError",
+        "detail": "Python's default stack depth is 1000. On trees with >1000 nodes in a line, use iterative DFS with an explicit stack or raise `sys.setrecursionlimit()`."
+      }
+    ],
+    "pitfalls": [
+      "Validating a BST by checking only `node.left.val < node.val < node.right.val` (MISSES grandchildren violating ancestors' bounds).",
+      "Confusing edge count vs. node count in Height / Diameter definitions (Diameter in LC 543 counts edges: `left_h + right_h`).",
+      "Forgetting `node is None` base case in recursive DFS."
+    ]
+  },
+  {
+    "id": "heaps",
+    "title": "Heaps / Priority Queues",
+    "category": "data-structures",
+    "shortDesc": "Complete binary tree stored in an array giving O(1) min/max peek and O(log n) push/pop.",
+    "complete": true,
+    "tags": [
+      "heapq",
+      "min-heap",
+      "max-heap",
+      "priority queue",
+      "heapify",
+      "two heaps"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "A binary heap is a complete binary tree packed inside a flat array where every parent is ≤ its children (min-heap) or ≥ its children (max-heap). Because it is stored in an array, children of index `i` live at `2*i + 1` and `2*i + 2` with zero pointer overhead. You get **O(1) peek** at the extreme element, **O(log n) push/pop**, and **O(n) bottom-up `heapify()`** (faster than n separate pushes which would be O(n log n)).",
+      "analogy": {
+        "title": "Hospital Triage Desk",
+        "text": "Patients are not seen strictly in the order they walked in. The triage board always keeps the single most critical patient right at the top so doctors grab them in O(1) time."
+      },
+      "whenToUse": [
+        "Repeatedly popping the smallest or largest item as new items arrive (Dijkstra, task scheduler).",
+        "Merging K sorted streams/lists in O(N log K).",
+        "Finding running median with Two Heaps (max-heap for lower half, min-heap for upper half).",
+        "Finding Top K items efficiently without sorting everything."
+      ],
+      "whenNotToUse": [
+        "Checking if an arbitrary element exists inside the heap or deleting an arbitrary value (both are O(n); use lazy deletion with a hash map or a balanced structure)."
+      ]
+    },
+    "revisionSummary": "Python `heapq` is a MIN-heap only. Negate values for a max-heap. `heapify()` is O(n). Push `(priority, tie_breaker, item)` so Python never compares unorderable objects.",
+    "triggers": [
+      {
+        "signal": "Repeatedly take min/max while adding items",
+        "tryApproach": "Priority Queue (`heapq`)",
+        "example": "Task Scheduler (LC 621)"
+      },
+      {
+        "signal": "Merge K sorted lists / arrays",
+        "tryApproach": "Min-heap of size K holding current heads",
+        "example": "Merge k Sorted Lists (LC 23)"
+      },
+      {
+        "signal": "Median from a data stream",
+        "tryApproach": "Two Heaps (max-heap low, min-heap high)",
+        "example": "Find Median from Data Stream (LC 295)"
+      },
+      {
+        "signal": "Kth largest / smallest in stream",
+        "tryApproach": "Size-K min-heap (or max-heap)",
+        "example": "Kth Largest Element (LC 215)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Peek min (heap[0])",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Minimum always sits at index 0."
+      },
+      {
+        "operation": "Push (heappush)",
+        "best": "O(1)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "note": "Appends and sifts up at most log n levels."
+      },
+      {
+        "operation": "Pop min (heappop)",
+        "best": "O(log n)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "note": "Swaps root with last, pops last, sifts down."
+      },
+      {
+        "operation": "Build Heap (heapify)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Linear time mathematically (most nodes are near leaves)."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Max-Heap Simulation (Negation)",
+        "description": "Python only ships a min-heap, so negate numeric priorities on push and negate back on pop.",
+        "code": "import heapq\n\nmax_heap = [-x for x in nums]\nheapq.heapify(max_heap)           # O(n)\nheapq.heappush(max_heap, -42)     # push 42\nlargest = -heapq.heappop(max_heap)  # pop max"
+      },
+      {
+        "title": "Two Heaps (Running Median)",
+        "description": "Keep lower half in max-heap (negated) and upper half in min-heap; balance sizes within 1.",
+        "code": "import heapq\n\nclass MedianFinder:\n    def __init__(self):\n        self.lo: list[int] = []  # max-heap (negated)\n        self.hi: list[int] = []  # min-heap\n\n    def add_num(self, num: int) -> None:\n        heapq.heappush(self.lo, -num)\n        heapq.heappush(self.hi, -heapq.heappop(self.lo))\n        if len(self.hi) > len(self.lo):\n            heapq.heappush(self.lo, -heapq.heappop(self.hi))\n\n    def find_median(self) -> float:\n        if len(self.lo) > len(self.hi):\n            return float(-self.lo[0])\n        return (-self.lo[0] + self.hi[0]) / 2.0"
+      },
+      {
+        "title": "Safe Tuple Push with Tie-Breaker",
+        "description": "Include a monotonic counter so heapq never raises TypeError comparing two ListNode/custom objects.",
+        "code": "import heapq\n\npq = []\ncounter = 0\nfor node in lists:\n    if node:\n        heapq.heappush(pq, (node.val, counter, node))\n        counter += 1"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Tuple comparison crash on ties",
+        "detail": "If two tuples have equal priority `(5, nodeA)` and `(5, nodeB)`, Python tries `nodeA < nodeB` and raises `TypeError`. Always insert a unique `counter` in the middle: `(val, counter, node)`."
+      },
+      {
+        "title": "heapify() returns None",
+        "detail": "`heapq.heapify(arr)` modifies `arr` in-place and returns `None`."
+      },
+      {
+        "title": "No decrease-key or arbitrary delete",
+        "detail": "Use **lazy deletion**: push the updated entry or track deleted items in a `Counter`/`set`, and discard stale items when they reach `heap[0]`."
+      },
+      {
+        "title": "heapq is NOT sorted!",
+        "detail": "`heap[0]` is guaranteed to be the smallest, and `heap[1]` is NOT necessarily the second smallest — only the heap invariant holds."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting to negate back after popping from a simulated max-heap.",
+      "Assuming `nums[-1]` is the largest element in a min-heap (it is only guaranteed to be a leaf!).",
+      "Building a heap in a loop with `heappush` when `heapify` is O(n) (minor on interviews, worth knowing for CP)."
+    ]
+  },
+  {
+    "id": "graphs",
+    "title": "Graphs",
+    "category": "data-structures",
+    "shortDesc": "Vertices and edges representing networks, dependencies, and 2D grids via adjacency lists or matrices.",
+    "complete": true,
+    "tags": [
+      "adjacency list",
+      "vertices",
+      "edges",
+      "directed",
+      "undirected",
+      "cycles"
+    ],
+    "estimatedMinutes": 40,
+    "learn": {
+      "overview": "A graph `G = (V, E)` models relationships between entities (`V` vertices/nodes, `E` edges). Edges can be **directed** (one-way) or **undirected** (two-way), **weighted** or **unweighted**, and **cyclic** or **acyclic**. In interviews and competitive programming, almost every graph is sparse (`E ≪ V²`), so **adjacency lists** (`defaultdict(list)` or `[[] for _ in range(n)]`) are the default representation — using O(V + E) memory instead of an adjacency matrix's O(V²). 2D grids are simply implicit graphs where each cell connects to its 4 (or 8) neighbors.",
+      "analogy": {
+        "title": "City Subway & Flight Map",
+        "text": "Stations are vertices and tracks are edges. Unlike a tree, a graph can have loops, multiple routes between two stations, one-way tunnels, and disconnected islands."
+      },
+      "whenToUse": [
+        "Modeling relationships, prerequisites, road networks, social graphs, or state transitions (Word Ladder).",
+        "Adjacency list for sparse graphs; adjacency matrix only when V is tiny (≤ 500) or you need O(1) edge-existence queries."
+      ],
+      "whenNotToUse": [
+        "Linear arrays or strict parent-child hierarchies where simpler specialized algorithms apply."
+      ]
+    },
+    "revisionSummary": "Default: adjacency list `adj = [[] for _ in range(n)]`. Undirected adds both `u->v` and `v->u`. Always loop `for u in range(n):` to catch isolated/disconnected nodes. Always track `visited`.",
+    "triggers": [
+      {
+        "signal": "Pairs of connections / roads / edges",
+        "tryApproach": "Build adjacency list + BFS/DFS/UF",
+        "example": "Number of Connected Components (LC 323)"
+      },
+      {
+        "signal": "Prerequisites / ordering with no cycles",
+        "tryApproach": "Directed graph + Topological Sort",
+        "example": "Course Schedule (LC 207)"
+      },
+      {
+        "signal": "2D grid of land/water or walls",
+        "tryApproach": "Implicit 4-directional grid graph",
+        "example": "Number of Islands (LC 200)"
+      },
+      {
+        "signal": "Check if graph is a valid tree",
+        "tryApproach": "Exactly n - 1 edges AND fully connected (1 component)",
+        "example": "Graph Valid Tree (LC 261)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Adjacency List Space",
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V + E)",
+        "note": "Optimal for sparse graphs."
+      },
+      {
+        "operation": "Adjacency Matrix Space",
+        "best": "O(V²)",
+        "average": "O(V²)",
+        "worst": "O(V²)",
+        "space": "O(V²)",
+        "note": "O(1) edge lookup; wastes memory if E is small."
+      },
+      {
+        "operation": "Check neighbors of u (list)",
+        "best": "O(deg(u))",
+        "average": "O(deg(u))",
+        "worst": "O(V)",
+        "space": "O(1)",
+        "note": "Sum of degrees across all nodes is 2E (undirected) or E (directed)."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Build Undirected / Directed Adjacency List",
+        "description": "Pre-allocate lists for 0..n-1 so isolated nodes are never skipped.",
+        "code": "def build_graph(n: int, edges: list[list[int]], directed: bool = False) -> list[list[int]]:\n    adj: list[list[int]] = [[] for _ in range(n)]\n    for u, v in edges:\n        adj[u].append(v)\n        if not directed:\n            adj[v].append(u)\n    return adj"
+      },
+      {
+        "title": "Directed Cycle Detection (3-Color DFS)",
+        "description": "0 = unvisited, 1 = on current recursion stack (visiting), 2 = completely explored. Seeing state 1 proves a cycle.",
+        "code": "def has_cycle_directed(n: int, adj: list[list[int]]) -> bool:\n    state = [0] * n  # 0=unvisited, 1=visiting, 2=done\n\n    def dfs(u: int) -> bool:\n        state[u] = 1\n        for v in adj[u]:\n            if state[v] == 1:\n                return True   # back-edge = cycle\n            if state[v] == 0 and dfs(v):\n                return True\n        state[u] = 2\n        return False\n\n    return any(state[i] == 0 and dfs(i) for i in range(n))"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Iterating over defaultdict misses isolated nodes!",
+        "detail": "If node 3 has zero edges, `for u in adj:` skips node 3 completely. Always iterate `for u in range(n):`."
+      },
+      {
+        "title": "Do NOT use 2-state visited for directed cycle detection",
+        "detail": "A diamond `A -> B -> D` and `A -> C -> D` visits `D` twice with NO cycle! Use 3 states (unvisited / visiting / done) or Kahn's algorithm."
+      },
+      {
+        "title": "Undirected cycle check needs parent tracking",
+        "detail": "Seeing your immediate `parent` neighbor in an undirected graph is just the edge you arrived on — NOT a cycle!"
+      }
+    ],
+    "pitfalls": [
+      "Assuming the graph is connected (forgetting the outer `for node in range(n):` loop).",
+      "Mixing up directed edge direction (`[course, prereq]` means `prereq -> course`).",
+      "Forgetting `visited` check on cyclic graphs → infinite loop or `RecursionError`.",
+      "Using a list instead of a `set` for `visited` (turns O(1) lookup into O(V))."
+    ]
+  },
+  {
+    "id": "tries",
+    "title": "Tries",
+    "category": "data-structures",
+    "shortDesc": "Prefix tree sharing common word prefixes for O(L) insertion, exact match, and autocomplete.",
+    "complete": true,
+    "tags": [
+      "prefix",
+      "autocomplete",
+      "word dictionary",
+      "search pruning"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "A **Trie** (prefix tree) stores strings character-by-character along paths from a root node. Words that share a prefix (like `\"app\"`, `\"apple\"`, `\"apply\"`) share the exact same upper nodes. Every operation takes **O(L)** time where `L` is the word length — completely independent of how many millions of words live in the dictionary. Its killer interview use case is **early pruning** in grid backtracking (Word Search II): if a prefix is not in the trie, abandon that branch immediately.",
+      "analogy": {
+        "title": "Phone Autocomplete Tree",
+        "text": "Typing `\"ap\"` jumps straight down `a → p` and instantly narrows the entire dictionary to words starting with `\"ap\"`, without scanning unrelated words."
+      },
+      "whenToUse": [
+        "Fast prefix queries (`startsWith`), autocomplete, or longest common prefix across many strings.",
+        "Wildcard dictionary searches (`.` matching any character).",
+        "Pruning DFS/backtracking searches over grids (Word Search II).",
+        "Bitwise Trie for finding maximum XOR pair in O(n · 32) time."
+      ],
+      "whenNotToUse": [
+        "You only need exact word existence checks (a `set` is far simpler and uses less memory)."
+      ]
+    },
+    "revisionSummary": "Each `TrieNode` has `children: dict[str, TrieNode]` and `is_end: bool`. Insert/search/startsWith are all O(L). Don't confuse reaching end of prefix (`startsWith`) with `node.is_end` (`search`).",
+    "triggers": [
+      {
+        "signal": "Prefix search / startsWith / autocomplete",
+        "tryApproach": "Trie",
+        "example": "Implement Trie (LC 208)"
+      },
+      {
+        "signal": "Search dictionary with \".\" wildcard",
+        "tryApproach": "Trie + DFS branching on \".\"",
+        "example": "Design Add and Search Words (LC 211)"
+      },
+      {
+        "signal": "Find many dictionary words in a 2D board",
+        "tryApproach": "Build Trie of words + grid DFS pruning",
+        "example": "Word Search II (LC 212)"
+      },
+      {
+        "signal": "Maximum XOR of two numbers in array",
+        "tryApproach": "Binary Trie (MSB → LSB, try opposite bit)",
+        "example": "Maximum XOR (LC 421)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Insert word (len L)",
+        "best": "O(L)",
+        "average": "O(L)",
+        "worst": "O(L)",
+        "space": "O(L)",
+        "note": "Creates at most L new nodes."
+      },
+      {
+        "operation": "Exact Search (len L)",
+        "best": "O(1)",
+        "average": "O(L)",
+        "worst": "O(L)",
+        "space": "O(1)",
+        "note": "Must verify node.is_end is True."
+      },
+      {
+        "operation": "Prefix Search (len L)",
+        "best": "O(1)",
+        "average": "O(L)",
+        "worst": "O(L)",
+        "space": "O(1)",
+        "note": "True as soon as all prefix chars exist."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Clean Interview Trie Implementation",
+        "description": "Using a dict for children keeps code concise and supports arbitrary character sets.",
+        "code": "class TrieNode:\n    __slots__ = ('children', 'is_end')\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, word: str) -> bool:\n        node = self._traverse(word)\n        return node is not None and node.is_end\n\n    def starts_with(self, prefix: str) -> bool:\n        return self._traverse(prefix) is not None\n\n    def _traverse(self, text: str) -> TrieNode | None:\n        node = self.root\n        for ch in text:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Use __slots__ for memory efficiency",
+        "detail": "Tries can allocate tens of thousands of nodes. Adding `__slots__ = (\"children\", \"is_end\")` avoids a per-node `__dict__` and cuts memory dramatically."
+      },
+      {
+        "title": "Dict vs. 26-element array",
+        "detail": "A dict is idiomatic and cleaner in Python interviews; a 26-slot list or nested plain dicts `{}` can be slightly faster in tight CP time limits."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting to check `node.is_end` in `search()` — causes `\"app\"` to wrongly return `True` after inserting `\"apple\"`.",
+      "Not deduplicating found words (or clearing `node.is_end = False` after finding a word) in Word Search II.",
+      "Forgetting to pass `node` correctly during wildcard DFS recursion."
+    ]
+  },
+  {
+    "id": "union-find",
+    "title": "Union-Find (Disjoint Set)",
+    "category": "data-structures",
+    "shortDesc": "Near-O(1) dynamic connectivity merging, component counting, and undirected cycle detection.",
+    "complete": true,
+    "tags": [
+      "DSU",
+      "connected components",
+      "path compression",
+      "union by rank",
+      "Kruskal"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "Union-Find (Disjoint Set Union / DSU) maintains a collection of non-overlapping sets. Each set is represented as a shallow tree whose root is the set's \"leader\". Two tiny optimizations make it practically O(1) per operation — mathematically **O(α(n))**, the inverse Ackermann function (≤ 4 for any input size smaller than the number of atoms in the universe): **path compression** (point visited nodes directly toward the root during `find`) and **union by rank/size** (always attach the smaller tree under the larger tree's root).",
+      "analogy": {
+        "title": "Merging Friend Circles",
+        "text": "Everyone starts in their own group of size 1. When two people become friends, their groups merge under one shared captain. To check if two strangers are connected, just ask if they share the same captain."
+      },
+      "whenToUse": [
+        "Dynamically adding edges and asking \"are x and y in the same component?\"",
+        "Detecting the first redundant edge that forms a cycle in an undirected graph.",
+        "Kruskal's Minimum Spanning Tree (sort edges by weight, union endpoints if not already connected).",
+        "Grouping accounts / emails / grid islands incrementally."
+      ],
+      "whenNotToUse": [
+        "Directed graph cycle detection (use 3-color DFS or Kahn's algorithm).",
+        "Deleting edges dynamically (standard DSU only supports merging, not splitting)."
+      ]
+    },
+    "revisionSummary": "Path compression + union by size/rank ⇒ O(α(n)) ≈ O(1) amortized. `union(x, y)` returns `False` if already connected (cycle!). Track `self.components` counter for instant component queries.",
+    "triggers": [
+      {
+        "signal": "Merge groups / accounts / equivalent items",
+        "tryApproach": "Union-Find (DSU)",
+        "example": "Accounts Merge (LC 721)"
+      },
+      {
+        "signal": "Find redundant edge forming cycle (undirected)",
+        "tryApproach": "Union-Find; first edge where union() returns False",
+        "example": "Redundant Connection (LC 684)"
+      },
+      {
+        "signal": "Minimum Spanning Tree (connect all nodes min cost)",
+        "tryApproach": "Kruskal's Algorithm (Sort edges + DSU)",
+        "example": "Min Cost to Connect All Points (LC 1584)"
+      },
+      {
+        "signal": "Dynamic island counting as land is added",
+        "tryApproach": "DSU over flattened cell ids `r * cols + c`",
+        "example": "Number of Islands II (LC 305)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "find(x) / union(x, y)",
+        "best": "O(1)",
+        "average": "O(α(n))",
+        "worst": "O(α(n))",
+        "space": "O(n)",
+        "note": "With both path compression and union by size/rank."
+      },
+      {
+        "operation": "Build DSU (n nodes)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)",
+        "note": "Initialize parent = list(range(n)), size = [1] * n."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Production DSU (Iterative Path Compression + Union by Size)",
+        "description": "Iterative find avoids recursion overhead; tracks component count automatically.",
+        "code": "class DSU:\n    def __init__(self, n: int):\n        self.parent = list(range(n))\n        self.size = [1] * n\n        self.components = n\n\n    def find(self, x: int) -> int:\n        while self.parent[x] != x:\n            self.parent[x] = self.parent[self.parent[x]]  # path halving\n            x = self.parent[x]\n        return x\n\n    def union(self, a: int, b: int) -> bool:\n        ra, rb = self.find(a), self.find(b)\n        if ra == rb:\n            return False  # already connected (cycle!)\n        if self.size[ra] < self.size[rb]:\n            ra, rb = rb, ra\n        self.parent[rb] = ra\n        self.size[ra] += self.size[rb]\n        self.components -= 1\n        return True"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Iterative path halving beats recursion",
+        "detail": "`self.parent[x] = self.parent[self.parent[x]]` gives the same asymptotic O(α(n)) bound without risking `RecursionError` on huge inputs."
+      },
+      {
+        "title": "Always read final group via find(x), not parent[x]",
+        "detail": "`parent[x]` might point to an intermediate node that hasn't been compressed yet. Always call `dsu.find(x)`."
+      }
+    ],
+    "pitfalls": [
+      "Connecting `parent[a] = b` instead of connecting ROOTS `parent[ra] = rb` (breaks the entire tree).",
+      "Decrementing `components` even when `ra == rb` (already connected).",
+      "Off-by-one node indexing (LeetCode graphs are sometimes 1-indexed — allocate `DSU(n + 1)`)."
+    ]
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "category": "algorithms",
+    "shortDesc": "Halve a sorted or monotonic search space on every step for O(log n) lookup, bounds, and search on answer.",
+    "complete": true,
+    "tags": [
+      "sorted",
+      "log n",
+      "bisect",
+      "lower bound",
+      "monotonic",
+      "search on answer"
+    ],
+    "estimatedMinutes": 40,
+    "visualizer": "binary-search",
+    "learn": {
+      "overview": "Binary Search eliminates half of the remaining search space on every comparison, achieving O(log n) time — scanning 1,000,000,000 elements takes only ~30 steps. Beyond looking up values in a sorted array, its real superpower in interviews and competitive programming is **Binary Search on Answer**: whenever you can frame a problem as a monotonic boolean predicate `feasible(x)` shaped like `[F, F, F, T, T, T]` (or `[T, T, T, F, F, F]`), you can binary search the exact transition boundary in O(f(n) log R) time.",
+      "analogy": {
+        "title": "Opening a Dictionary in the Middle",
+        "text": "To look up \"Monotonic\", you do not start at page 1. You open near the middle, see you are at \"J\", and instantly throw away the entire first half of the book. Repeat ~10 times and even a 1,000-page dictionary narrows to a single page."
+      },
+      "whenToUse": [
+        "Input array or matrix is sorted (or rotated sorted).",
+        "Problem asks for first/last occurrence, insertion position, or closest element.",
+        "Problem asks to \"minimize the maximum\" or \"maximize the minimum\" (Search on Answer with monotonic feasibility).",
+        "Input size is large (n ≥ 10⁵) and O(log n) or O(n log M) is needed."
+      ],
+      "whenNotToUse": [
+        "Array is unsorted and sorting would break required indices or exceed the time budget.",
+        "Feasibility predicate is NOT monotonic (e.g., flips between True and False arbitrarily).",
+        "Data structure does not support O(1) random access (e.g., singly linked list)."
+      ]
+    },
+    "revisionSummary": "Stick to 3 invariants: Exact match `[lo, hi]`, `while lo <= hi`. First True `[lo, hi]`, `while lo < hi`, floor `mid`, `if ok: hi = mid else: lo = mid + 1`. Last True `[lo, hi]`, `while lo < hi`, ceil `mid = (lo+hi+1)//2`, `if ok: lo = mid else: hi = mid - 1`.",
+    "triggers": [
+      {
+        "signal": "Sorted array + find target or boundary",
+        "tryApproach": "Standard Binary Search / bisect_left",
+        "example": "Binary Search (LC 704)"
+      },
+      {
+        "signal": "Minimize the maximum / maximize the minimum",
+        "tryApproach": "Binary Search on Answer + feasible(mid)",
+        "example": "Koko Eating Bananas (LC 875)"
+      },
+      {
+        "signal": "Rotated sorted array",
+        "tryApproach": "Compare mid with hi / check sorted half",
+        "example": "Search in Rotated Array (LC 33)"
+      },
+      {
+        "signal": "First True in [F, F, F, T, T, T]",
+        "tryApproach": "Lower bound invariant: hi = mid on True",
+        "example": "First Bad Version (LC 278)"
+      },
+      {
+        "signal": "Find peak / local maximum in O(log n)",
+        "tryApproach": "Compare nums[mid] with nums[mid + 1]",
+        "example": "Find Peak Element (LC 162)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Exact Match Search",
+        "best": "O(1)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "note": "Iterative uses O(1) space; recursive uses O(log n) call stack."
+      },
+      {
+        "operation": "Lower / Upper Bound",
+        "best": "O(log n)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "note": "Always terminates when lo == hi."
+      },
+      {
+        "operation": "Binary Search on Answer",
+        "best": "O(f(n) log R)",
+        "average": "O(f(n) log R)",
+        "worst": "O(f(n) log R)",
+        "space": "O(1)",
+        "note": "R = answer range (hi - lo), f(n) = cost of feasible(mid)."
+      }
+    ],
+    "templates": [
+      {
+        "title": "1. Exact Match — Closed Interval [lo, hi]",
+        "description": "Use when returning an exact index or -1 if absent.",
+        "code": "def binary_search(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1"
+      },
+      {
+        "title": "2. First True (Lower Bound / Minimize Answer)",
+        "description": "Finds the smallest x in [lo, hi] where feasible(x) is True (pattern: F, F, F, T, T, T).",
+        "code": "def first_true(lo: int, hi: int, feasible) -> int:\n    # Invariant: answer always lies inside [lo, hi]\n    while lo < hi:\n        mid = lo + (hi - lo) // 2   # floor mid pairs with hi = mid\n        if feasible(mid):\n            hi = mid       # mid works; keep it as a candidate\n        else:\n            lo = mid + 1   # mid fails; discard it\n    return lo"
+      },
+      {
+        "title": "3. Last True (Maximize Answer)",
+        "description": "Finds the largest x in [lo, hi] where feasible(x) is True (pattern: T, T, T, F, F, F). Uses CEILING mid!",
+        "code": "def last_true(lo: int, hi: int, feasible) -> int:\n    while lo < hi:\n        mid = lo + (hi - lo + 1) // 2  # ceil mid pairs with lo = mid!\n        if feasible(mid):\n            lo = mid       # mid works; keep it as a candidate\n        else:\n            hi = mid - 1   # mid fails; discard it\n    return lo"
+      },
+      {
+        "title": "4. Python bisect Module",
+        "description": "C-speed built-in binary search for sorted lists.",
+        "code": "from bisect import bisect_left, bisect_right\n\ndef search_range(nums: list[int], target: int) -> list[int]:\n    left = bisect_left(nums, target)         # first idx >= target\n    right = bisect_right(nums, target) - 1   # last idx <= target\n    if left <= right:\n        return [left, right]\n    return [-1, -1]"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Infinite loop when pairing lo = mid with floor mid!",
+        "detail": "When searching for the LAST True (`lo = mid`), `mid = (lo + hi) // 2` loops forever once `hi == lo + 1` because `mid == lo`. Pair `lo = mid` with **ceiling mid**: `mid = lo + (hi - lo + 1) // 2`."
+      },
+      {
+        "title": "No integer overflow in Python, but // matters",
+        "detail": "Python ints have arbitrary precision, so `(lo + hi) // 2` never overflows — though `lo + (hi - lo) // 2` is a great cross-language habit. Always use `//` (floor division), never `/`."
+      },
+      {
+        "title": "bisect_left vs. bisect_right bounds",
+        "detail": "`bisect_left(a, x)` returns the first index where `a[i] >= x`. `bisect_right(a, x)` returns the first index where `a[i] > x`. Both can return `len(a)` — check `idx < len(a)` before indexing!"
+      },
+      {
+        "title": "bisect supports key= (Python 3.10+)",
+        "detail": "You can call `bisect_left(items, target, key=lambda x: x.score)` directly without building an auxiliary list."
+      }
+    ],
+    "pitfalls": [
+      "Infinite loop from pairing `lo = mid` with floor division instead of ceiling division.",
+      "Forgetting to check `idx < len(nums)` when using `bisect_left` / `bisect_right`.",
+      "Wrong lower bound in Binary Search on Answer (e.g., `lo = 0` when dividing by speed causes `ZeroDivisionError`).",
+      "In rotated sorted arrays with duplicates, failing to handle `nums[lo] == nums[mid] == nums[hi]` (must shrink `lo += 1; hi -= 1`).",
+      "Forgetting empty array edge case `len(nums) == 0`."
+    ]
+  },
+  {
+    "id": "sorting",
+    "title": "Sorting (Merge, Quick, Counting/Radix)",
+    "category": "algorithms",
+    "shortDesc": "Divide-and-conquer comparison sorts (stable vs. in-place) and linear-time non-comparison sorts.",
+    "complete": true,
+    "tags": [
+      "merge sort",
+      "quick sort",
+      "timsort",
+      "counting sort",
+      "stability",
+      "in-place"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "Comparison-based sorting has a proven lower bound of **Ω(n log n)** comparisons in the worst case. **Merge Sort** guarantees O(n log n) worst-case and is *stable* (equal keys keep their relative order) using O(n) extra space — ideal for linked lists and counting inversions. **Quick Sort** partitions in-place with great cache locality and O(n log n) average time, but O(n²) worst-case if pivots are consistently poor (fix with random pivot). **Counting / Radix Sort** break the O(n log n) barrier to run in **O(n + k)** when keys lie in a small bounded integer range.",
+      "analogy": {
+        "title": "Sorting a Deck of Cards",
+        "text": "Merge Sort splits the deck in half recursively until you hold 1-card piles, then zips sorted piles back together. Quick Sort picks a pivot card and tosses smaller cards left and bigger cards right."
+      },
+      "whenToUse": [
+        "Preprocessing step for Two Pointers, Merge Intervals, Greedy, or Binary Search.",
+        "Merge Sort when you need stability, linked-list sorting (O(1) extra space!), or inversion counting.",
+        "Counting / Bucket Sort when integer range `k` is small (e.g., frequencies `0..n`, grades `0..100`).",
+        "Quickselect (partitioning only one side of Quick Sort) for O(n) average Kth element."
+      ],
+      "whenNotToUse": [
+        "When O(n) hashing or an O(n log k) heap solves the task without sorting the full input."
+      ]
+    },
+    "revisionSummary": "Python `sorted()` / `.sort()` uses **Timsort**: stable, O(n log n) worst, O(n) on nearly-sorted data. Know Merge Sort (stable, O(n) space), Quick Sort (in-place, avg O(n log n)), Counting Sort (O(n + k)).",
+    "triggers": [
+      {
+        "signal": "Small bounded integer range (e.g., 0..2 or 0..100)",
+        "tryApproach": "Counting / Dutch National Flag / Bucket Sort",
+        "example": "Sort Colors (LC 75)"
+      },
+      {
+        "signal": "Count inversions / smaller numbers after self",
+        "tryApproach": "Merge Sort counting cross-half pairs",
+        "example": "Count of Smaller Numbers After Self (LC 315)"
+      },
+      {
+        "signal": "Custom ordering (e.g., largest formed number)",
+        "tryApproach": "Sort with key or functools.cmp_to_key",
+        "example": "Largest Number (LC 179)"
+      },
+      {
+        "signal": "Sort a singly linked list in O(n log n)",
+        "tryApproach": "Fast/Slow split + Merge Sort",
+        "example": "Sort List (LC 148)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Timsort (Python built-in)",
+        "best": "O(n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)",
+        "note": "Stable hybrid of Merge Sort + Insertion Sort."
+      },
+      {
+        "operation": "Merge Sort",
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)",
+        "note": "Stable; great for linked lists & external sorting."
+      },
+      {
+        "operation": "Quick Sort (random pivot)",
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n²)",
+        "space": "O(log n)",
+        "note": "Not stable; very fast constants in-place."
+      },
+      {
+        "operation": "Counting Sort (range k)",
+        "best": "O(n + k)",
+        "average": "O(n + k)",
+        "worst": "O(n + k)",
+        "space": "O(n + k)",
+        "note": "Stable; only practical when k is O(n)."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Merge Sort (Clean Divide & Conquer)",
+        "description": "Guaranteed O(n log n) worst-case and preserves relative order (<=).",
+        "code": "def merge_sort(nums: list[int]) -> list[int]:\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged: list[int] = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:  # <= preserves stability\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged"
+      },
+      {
+        "title": "Dutch National Flag (3-Way Partition / O(n) Sort Colors)",
+        "description": "One-pass in-place partition for 3 distinct values (0, 1, 2).",
+        "code": "def sort_colors(nums: list[int]) -> None:\n    lo, mid, hi = 0, 0, len(nums) - 1\n    while mid <= hi:\n        if nums[mid] == 0:\n            nums[lo], nums[mid] = nums[mid], nums[lo]\n            lo += 1; mid += 1\n        elif nums[mid] == 1:\n            mid += 1\n        else:\n            nums[mid], nums[hi] = nums[hi], nums[mid]\n            hi -= 1  # do NOT increment mid (swapped element unseen!)"
+      },
+      {
+        "title": "Custom Comparator in Python 3",
+        "description": "Use cmp_to_key when pairwise comparison is cleaner than a single key function.",
+        "code": "from functools import cmp_to_key\n\ndef largest_number(nums: list[int]) -> str:\n    strs = [str(x) for x in nums]\n    def cmp(a: str, b: str) -> int:\n        if a + b > b + a: return -1\n        if a + b < b + a: return 1\n        return 0\n    strs.sort(key=cmp_to_key(cmp))\n    return '0' if strs[0] == '0' else ''.join(strs)"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "list.sort() mutates in-place and returns None",
+        "detail": "Writing `nums = nums.sort()` sets `nums` to `None`! Use `nums.sort()` alone OR `nums = sorted(nums)`."
+      },
+      {
+        "title": "Tuple sort keys for multi-criteria sorting",
+        "detail": "Sort by start ascending, then end descending with `intervals.sort(key=lambda x: (x[0], -x[1]))`."
+      },
+      {
+        "title": "Sorting strings compares lexicographically",
+        "detail": "`\"10\" < \"2\"` is `True` for strings! Convert to `int` when sorting numerically."
+      }
+    ],
+    "pitfalls": [
+      "Incrementing `mid` after swapping with `hi` in 3-way partition (skips inspecting the swapped element).",
+      "Using `<` instead of `<=` in Merge Sort breaks stability.",
+      "Forgetting the leading-zero edge case in Largest Number (`[0, 0]` → `\"0\"`, not `\"00\"`)."
+    ]
+  },
+  {
+    "id": "backtracking",
+    "title": "Recursion & Backtracking",
+    "category": "algorithms",
+    "shortDesc": "Explore decision trees systematically with choose → explore → unchoose and early pruning.",
+    "complete": true,
+    "tags": [
+      "subsets",
+      "permutations",
+      "combinations",
+      "pruning",
+      "DFS",
+      "N-Queens"
+    ],
+    "estimatedMinutes": 45,
+    "learn": {
+      "overview": "Backtracking builds a solution step-by-step like a DFS over an implicit decision tree. At each node you follow the 3-step rhythm: **1) Choose** an option, **2) Explore** recursively, **3) Unchoose** (undo your state change) so the next sibling branch sees a clean state. Whenever a partial path already violates a constraint (e.g., sum exceeds target, queen attacked), **prune** immediately instead of wasting time exploring doomed subtrees.",
+      "analogy": {
+        "title": "Solving a Sudoku in Pencil",
+        "text": "You write a tentative digit in pencil, follow its consequences deeper, and if you hit a contradiction you erase the digit cleanly and try the next candidate."
+      },
+      "whenToUse": [
+        "Problem asks to generate ALL valid subsets, permutations, combinations, partitions, or board configurations.",
+        "Small input constraints (typically `n ≤ 15` to `20` for exponential/factorial search spaces)."
+      ],
+      "whenNotToUse": [
+        "Problem only asks for the COUNT or MIN/MAX value and has overlapping subproblems (use Dynamic Programming instead!)."
+      ]
+    },
+    "revisionSummary": "Choose → Recurse → Unchoose (`path.pop()`). Always snapshot `res.append(path[:])` (never `path`!). To skip duplicates: sort first, then `if j > start and nums[j] == nums[j-1]: continue`.",
+    "triggers": [
+      {
+        "signal": "Generate all subsets / power set",
+        "tryApproach": "Backtracking passing next index `j + 1`",
+        "example": "Subsets (LC 78)"
+      },
+      {
+        "signal": "Generate all orderings / permutations",
+        "tryApproach": "Backtracking with `used` boolean array",
+        "example": "Permutations (LC 46)"
+      },
+      {
+        "signal": "Combinations summing to target (with/without reuse)",
+        "tryApproach": "Sort + backtrack + prune when `rem < 0`",
+        "example": "Combination Sum (LC 39)"
+      },
+      {
+        "signal": "Place items on board / word search with constraints",
+        "tryApproach": "DFS + mark visited / unmark on return",
+        "example": "N-Queens (LC 51)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Subsets",
+        "best": "O(n · 2ⁿ)",
+        "average": "O(n · 2ⁿ)",
+        "worst": "O(n · 2ⁿ)",
+        "space": "O(n)",
+        "note": "2ⁿ subsets, O(n) copy each (excluding output size)."
+      },
+      {
+        "operation": "Permutations",
+        "best": "O(n · n!)",
+        "average": "O(n · n!)",
+        "worst": "O(n · n!)",
+        "space": "O(n)",
+        "note": "n! orderings, O(n) recursion depth."
+      },
+      {
+        "operation": "Combinations C(n, k)",
+        "best": "O(k · C(n,k))",
+        "average": "O(k · C(n,k))",
+        "worst": "O(k · C(n,k))",
+        "space": "O(k)",
+        "note": "Only branches when remaining elements ≥ needed."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Subsets II (Handles Duplicate Input Safely)",
+        "description": "Sorting groups duplicates together; skipping j > start skips duplicate branches at the same tree level.",
+        "code": "def subsets_with_dup(nums: list[int]) -> list[list[int]]:\n    nums.sort()\n    res: list[list[int]] = []\n    path: list[int] = []\n\n    def bt(start: int) -> None:\n        res.append(path[:])  # snapshot copy!\n        for j in range(start, len(nums)):\n            if j > start and nums[j] == nums[j - 1]:\n                continue\n            path.append(nums[j])\n            bt(j + 1)\n            path.pop()\n\n    bt(0)\n    return res"
+      },
+      {
+        "title": "Permutations (All Orderings)",
+        "description": "Use a boolean used[] array to track which indices are already inside path.",
+        "code": "def permute(nums: list[int]) -> list[list[int]]:\n    res: list[list[int]] = []\n    path: list[int] = []\n    used = [False] * len(nums)\n\n    def bt() -> None:\n        if len(path) == len(nums):\n            res.append(path[:])\n            return\n        for i, num in enumerate(nums):\n            if used[i]:\n                continue\n            used[i] = True\n            path.append(num)\n            bt()\n            path.pop()\n            used[i] = False\n\n    bt()\n    return res"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Forgetting to copy path (res.append(path))",
+        "detail": "Appending `path` directly stores a reference to the single mutated list — by the time backtracking ends, `res` is full of empty `[]` lists! Always write `path[:]` or `path.copy()`."
+      },
+      {
+        "title": "O(1) constraint checks win interviews",
+        "detail": "In N-Queens, track `cols`, `diag1 = r - c`, and `diag2 = r + c` in 3 sets so conflict checks take O(1) instead of scanning the board."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting the \"unchoose\" step (`path.pop()` or `used[i] = False` or restoring board cell).",
+      "Passing `start + 1` instead of `j + 1` in subset/combination loops (generates duplicate sets).",
+      "Skipping duplicate check across levels (`nums[j] == nums[j-1]` without `j > start` incorrectly skips valid subsets like `[2, 2]`)."
+    ]
+  },
+  {
+    "id": "bfs-dfs",
+    "title": "BFS & DFS",
+    "category": "algorithms",
+    "shortDesc": "Level-order Breadth-First Search for shortest unweighted paths and Depth-First Search for exhaustive exploration.",
+    "complete": true,
+    "tags": [
+      "graph",
+      "grid",
+      "queue",
+      "deque",
+      "recursion",
+      "shortest path",
+      "connected components"
+    ],
+    "estimatedMinutes": 45,
+    "visualizer": "bfs-dfs",
+    "learn": {
+      "overview": "Breadth-First Search (BFS) explores nodes strictly layer by layer using a FIFO queue (`deque`), which mathematically **guarantees the shortest path** in any unweighted graph or grid (every node at distance `d` is visited before any node at distance `d + 1`). Depth-First Search (DFS) plunges down one branch as far as possible using recursion or an explicit LIFO stack before backtracking, making it ideal for connected components, cycle detection, topological ordering, and exhaustive path search. Competitive programmers also know **0-1 BFS**: when edge weights are strictly `0` or `1`, use a `deque` — push weight-0 edges to the front (`appendleft`) and weight-1 edges to the back (`append`) for O(V + E) shortest paths!",
+      "analogy": {
+        "title": "Ripples on Water vs. Following One Maze Wall",
+        "text": "BFS expands outward like ripples from a pebble dropped in a pond — hitting every cell at distance 1 before distance 2. DFS picks one corridor and walks all the way to a dead end before stepping back to try the next turn."
+      },
+      "whenToUse": [
+        "BFS: shortest path / minimum moves in an unweighted graph or 2D grid, level-order tree traversal, multi-source spreading (Rotting Oranges).",
+        "DFS: exploring all paths, checking connectivity / islands, cycle detection, tree height & LCA, backtracking.",
+        "0-1 BFS: weighted shortest path where every edge weight is strictly 0 or 1."
+      ],
+      "whenNotToUse": [
+        "DFS for shortest path in a general graph (the first path it reaches may be much longer than optimal).",
+        "Standard BFS for general positive weighted edges (use Dijkstra's algorithm instead)."
+      ]
+    },
+    "revisionSummary": "BFS = `collections.deque` (`popleft` O(1)), mark visited WHEN ENQUEUING! Multi-source BFS: push all starts at t=0. DFS = recursive or explicit stack. Both run in O(V + E) time, O(V) space.",
+    "triggers": [
+      {
+        "signal": "Shortest path / min moves in unweighted grid or graph",
+        "tryApproach": "BFS with deque (or multi-source BFS)",
+        "example": "Rotting Oranges (LC 994)"
+      },
+      {
+        "signal": "Count connected components / islands / flood fill",
+        "tryApproach": "BFS or DFS over unvisited cells",
+        "example": "Number of Islands (LC 200)"
+      },
+      {
+        "signal": "Level-by-level tree traversal",
+        "tryApproach": "BFS with `for _ in range(len(q)):`",
+        "example": "Binary Tree Level Order (LC 102)"
+      },
+      {
+        "signal": "Clone graph / detect cycles",
+        "tryApproach": "DFS with visited map / 3-color states",
+        "example": "Clone Graph (LC 133)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "BFS (Graph)",
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V)",
+        "note": "Queue holds up to O(V) frontier nodes."
+      },
+      {
+        "operation": "DFS (Graph)",
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V)",
+        "note": "Recursion stack or explicit stack depth up to O(V)."
+      },
+      {
+        "operation": "Grid BFS / DFS",
+        "best": "O(m · n)",
+        "average": "O(m · n)",
+        "worst": "O(m · n)",
+        "space": "O(m · n)",
+        "note": "Each cell has at most 4 neighbors."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Grid BFS (Shortest Unweighted Path)",
+        "description": "Mark neighbors visited WHEN ENQUEUING to prevent exponential duplicate queue pushes.",
+        "code": "from collections import deque\n\ndef bfs_shortest_path(grid: list[list[int]], start: tuple[int, int], target: tuple[int, int]) -> int:\n    rows, cols = len(grid), len(grid[0])\n    q = deque([(start[0], start[1], 0)])\n    visited = {start}\n\n    while q:\n        r, c, dist = q.popleft()\n        if (r, c) == target:\n            return dist\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and grid[nr][nc] == 0:\n                visited.add((nr, nc))\n                q.append((nr, nc, dist + 1))\n    return -1"
+      },
+      {
+        "title": "Graph DFS (Recursive & Iterative)",
+        "description": "Use iterative DFS with an explicit stack when graph depth may exceed Python's 1000-frame limit.",
+        "code": "def dfs_iterative(start: int, adj: list[list[int]]) -> set[int]:\n    visited: set[int] = set()\n    stack = [start]\n    while stack:\n        node = stack.pop()\n        if node in visited:\n            continue\n        visited.add(node)\n        for nxt in adj[node]:\n            if nxt not in visited:\n                stack.append(nxt)\n    return visited"
+      },
+      {
+        "title": "0-1 BFS (Deque Trick for Weights ∈ {0, 1})",
+        "description": "Competitive programming gem: O(V + E) shortest path without a heap!",
+        "code": "from collections import deque\n\ndef zero_one_bfs(n: int, adj: list[list[tuple[int, int]]], src: int) -> list[float]:\n    dist = [float('inf')] * n\n    dist[src] = 0\n    dq = deque([src])\n    while dq:\n        u = dq.popleft()\n        for v, w in adj[u]:\n            if dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                if w == 0:\n                    dq.appendleft(v)\n                else:\n                    dq.append(v)\n    return dist"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "sys.setrecursionlimit() for deep DFS",
+        "detail": "Python's default recursion limit is 1000. On skewed trees or large grids, recursive DFS hits `RecursionError`. Rewrite iteratively or call `sys.setrecursionlimit(200_000)`."
+      },
+      {
+        "title": "Mark visited on ENQUEUE in BFS",
+        "detail": "If you wait until `popleft()` to add to `visited`, the same cell gets pushed multiple times by different neighbors, causing MLE/TLE."
+      },
+      {
+        "title": "Always use collections.deque for BFS",
+        "detail": "Using `list.pop(0)` turns O(V + E) BFS into O(V²)."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting bounds check `0 <= nr < rows and 0 <= nc < cols` on grids.",
+      "Forgetting to check graph cycles with a `visited` set (infinite loop / RecursionError).",
+      "Using DFS when shortest path in an unweighted graph is asked.",
+      "In multi-source BFS (e.g., Rotting Oranges), running separate BFS from each source instead of enqueuing ALL sources at `t = 0`."
+    ]
+  },
+  {
+    "id": "shortest-path",
+    "title": "Shortest Path (Dijkstra / Bellman-Ford)",
+    "category": "algorithms",
+    "shortDesc": "Weighted graph shortest paths via min-heap greedy expansion (Dijkstra) or edge relaxation (Bellman-Ford).",
+    "complete": true,
+    "tags": [
+      "dijkstra",
+      "bellman-ford",
+      "weighted graph",
+      "heapq",
+      "negative weights",
+      "relaxation"
+    ],
+    "estimatedMinutes": 45,
+    "learn": {
+      "overview": "Once edges carry non-uniform weights, plain BFS no longer finds shortest paths (fewer edges can cost more). **Dijkstra's algorithm** solves single-source shortest path for **non-negative weights** by greedily popping the closest unsettled node from a min-heap and relaxing its outgoing edges. **Bellman-Ford** works even with **negative edge weights** by relaxing ALL edges `V - 1` times; if any edge can still relax on the `V`-th pass, a **negative-weight cycle** is reachable. (Bonus CP note: use **Floyd-Warshall** O(V³) for all-pairs shortest path when V ≤ 400.)",
+      "analogy": {
+        "title": "GPS Navigation Expanding Outward by Travel Time",
+        "text": "Dijkstra always commits to the city with the shortest total driving time discovered so far — because all remaining road segments take ≥ 0 minutes, no future detour can possibly beat it."
+      },
+      "whenToUse": [
+        "Dijkstra: non-negative edge weights (network delay, cheapest flight without K-stop limit, swim in rising water).",
+        "Bellman-Ford: negative edge weights, negative cycle detection, or \"at most K stops\" shortest path."
+      ],
+      "whenNotToUse": [
+        "Unweighted graphs (use plain BFS in O(V + E)).",
+        "Never run Dijkstra when negative edge weights exist (its greedy invariant breaks!)."
+      ]
+    },
+    "revisionSummary": "Dijkstra: `heapq` of `(dist, node)`, skip stale pops (`if d > dist[u]: continue`), O((V + E) log V). Bellman-Ford: relax all E edges `V - 1` times, O(V · E), supports negative weights.",
+    "triggers": [
+      {
+        "signal": "Minimum time / cost path with positive weights",
+        "tryApproach": "Dijkstra's Algorithm",
+        "example": "Network Delay Time (LC 743)"
+      },
+      {
+        "signal": "Shortest path with at most K stops",
+        "tryApproach": "Bellman-Ford (K+1 iterations with snapshot copy)",
+        "example": "Cheapest Flights Within K Stops (LC 787)"
+      },
+      {
+        "signal": "Minimize the maximum edge along a path",
+        "tryApproach": "Modified Dijkstra (max instead of +)",
+        "example": "Path With Minimum Effort (LC 1631)"
+      },
+      {
+        "signal": "Negative edge weights / arbitrage cycle",
+        "tryApproach": "Bellman-Ford",
+        "example": "Negative Cycle Detection"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Dijkstra (binary heap)",
+        "best": "O((V+E) log V)",
+        "average": "O((V+E) log V)",
+        "worst": "O((V+E) log V)",
+        "space": "O(V + E)",
+        "note": "Requires non-negative edge weights."
+      },
+      {
+        "operation": "Bellman-Ford",
+        "best": "O(V · E)",
+        "average": "O(V · E)",
+        "worst": "O(V · E)",
+        "space": "O(V)",
+        "note": "Handles negative edges & detects negative cycles."
+      },
+      {
+        "operation": "Floyd-Warshall (All-Pairs)",
+        "best": "O(V³)",
+        "average": "O(V³)",
+        "worst": "O(V³)",
+        "space": "O(V²)",
+        "note": "3 lines of DP; great when V ≤ 400."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Dijkstra (Lazy Deletion with heapq)",
+        "description": "Push improved distances and discard stale entries when popped.",
+        "code": "import heapq\n\ndef dijkstra(n: int, adj: list[list[tuple[int, int]]], src: int) -> list[float]:\n    dist = [float('inf')] * n\n    dist[src] = 0\n    pq: list[tuple[float, int]] = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]:\n            continue  # stale entry\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(pq, (nd, v))\n    return dist"
+      },
+      {
+        "title": "Bellman-Ford (K-Stops Snapshot Variant)",
+        "description": "Copy dist[] each round so a single iteration only uses at most one extra edge.",
+        "code": "def find_cheapest_price(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:\n    dist = [float('inf')] * n\n    dist[src] = 0\n    for _ in range(k + 1):\n        nxt = dist[:]  # snapshot prevents chaining >1 edge per round\n        for u, v, w in flights:\n            if dist[u] + w < nxt[v]:\n                nxt[v] = dist[u] + w\n        dist = nxt\n    return -1 if dist[dst] == float('inf') else int(dist[dst])"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "No decrease-key in Python heapq",
+        "detail": "Always push the newer, smaller `(nd, v)` tuple and skip outdated pops with `if d > dist[u]: continue`."
+      },
+      {
+        "title": "Check float(\"inf\") before returning",
+        "detail": "Unreachable nodes stay `float(\"inf\")`. Return `-1` (or convert to `int`) as required by the problem."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting `if d > dist[u]: continue` in Dijkstra (re-relaxes stale nodes → slow TLE).",
+      "Forgetting the snapshot `nxt = dist[:]` in K-stops Bellman-Ford (allows taking multiple edges in one iteration!).",
+      "Running Dijkstra on negative edge weights."
+    ]
+  },
+  {
+    "id": "topological-sort",
+    "title": "Topological Sort",
+    "category": "algorithms",
+    "shortDesc": "Linear ordering of a Directed Acyclic Graph (DAG) respecting all prerequisite dependencies.",
+    "complete": true,
+    "tags": [
+      "DAG",
+      "Kahn",
+      "indegree",
+      "prerequisites",
+      "ordering",
+      "cycle detection"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "A Topological Sort orders the vertices of a **Directed Acyclic Graph (DAG)** so that for every directed edge `u → v`, `u` appears before `v`. A topological ordering exists **if and only if the graph has no directed cycles**. The most interview-friendly method is **Kahn's Algorithm (Indegree BFS)**: count how many prerequisites (`indegree`) point into each node, enqueue all nodes with `indegree == 0`, pop them one by one, and decrement their neighbors' indegrees. If you process fewer than `n` nodes, a cycle trapped the remaining nodes.",
+      "analogy": {
+        "title": "University Course Prerequisite Chart",
+        "text": "You can only enroll in courses whose prerequisites are completely satisfied (`indegree == 0`). Finishing a course unlocks the next tier of courses pointing out from it."
+      },
+      "whenToUse": [
+        "Scheduling tasks/courses with prerequisites.",
+        "Resolving build orders, package dependencies, or alien dictionary letter ordering.",
+        "Cycle detection in directed graphs.",
+        "DP on a DAG (process states in topological order)."
+      ],
+      "whenNotToUse": [
+        "Undirected graphs (use Union-Find or BFS/DFS with parent tracking)."
+      ]
+    },
+    "revisionSummary": "Build `adj` (`prereq -> course`) + `indegree[course] += 1`. Seed `deque` with all `indegree == 0`. Cycle exists iff `len(order) != n`. Time/Space O(V + E).",
+    "triggers": [
+      {
+        "signal": "Prerequisites / task dependencies / build order",
+        "tryApproach": "Kahn's Algorithm (indegree BFS)",
+        "example": "Course Schedule (LC 207)"
+      },
+      {
+        "signal": "Infer alphabet order from sorted words",
+        "tryApproach": "Build char edges from first mismatch + Topo Sort",
+        "example": "Alien Dictionary (LC 269)"
+      },
+      {
+        "signal": "Longest path in a DAG / parallel semester count",
+        "tryApproach": "Kahn's BFS tracking levels or DP relaxation",
+        "example": "Parallel Courses (LC 1136)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Kahn's Algorithm (BFS)",
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V + E)",
+        "note": "Visits every vertex and edge once; naturally detects cycles."
+      },
+      {
+        "operation": "DFS Post-Order Topo",
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V + E)",
+        "note": "Reverse post-order gives topological ordering."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Kahn's Algorithm (Returns Order or [] on Cycle)",
+        "description": "Handles both Course Schedule I (cycle check) and II (exact ordering).",
+        "code": "from collections import deque\n\ndef topo_sort(n: int, prerequisites: list[list[int]]) -> list[int]:\n    adj: list[list[int]] = [[] for _ in range(n)]\n    indeg = [0] * n\n    for course, pre in prerequisites:\n        adj[pre].append(course)   # pre must come before course\n        indeg[course] += 1\n\n    q = deque([i for i in range(n) if indeg[i] == 0])\n    order: list[int] = []\n    while q:\n        u = q.popleft()\n        order.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                q.append(v)\n    return order if len(order) == n else []"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Double-check edge direction",
+        "detail": "In LeetCode Course Schedule, `[a, b]` means \"take `b` BEFORE `a`\", so draw `b -> a` and increment `indeg[a]`."
+      },
+      {
+        "title": "Multiple valid orderings",
+        "detail": "Topo order is not unique. If a problem asks for the lexicographically smallest order, replace `deque` with `heapq` (min-heap)!"
+      }
+    ],
+    "pitfalls": [
+      "Reversing edge direction (`course -> pre` instead of `pre -> course`).",
+      "Forgetting isolated nodes with 0 edges when initializing the queue (always iterate `range(n)`).",
+      "In Alien Dictionary, forgetting the invalid prefix edge case: `\"abc\"` appearing before `\"ab\"` is impossible!"
+    ]
+  },
+  {
+    "id": "dynamic-programming",
+    "title": "Dynamic Programming",
+    "category": "algorithms",
+    "shortDesc": "Solve optimization and counting problems with overlapping subproblems via memoization or tabulation.",
+    "complete": true,
+    "tags": [
+      "memoization",
+      "tabulation",
+      "knapsack",
+      "LIS",
+      "state transition",
+      "cache"
+    ],
+    "estimatedMinutes": 60,
+    "learn": {
+      "overview": "Dynamic Programming (DP) is simply **recursion + caching** (top-down **memoization**) or filling a table in dependency order (bottom-up **tabulation**). A problem is a DP candidate when it has **1) Overlapping Subproblems** (the same sub-question gets solved repeatedly) and **2) Optimal Substructure** (the optimal answer is built from optimal answers to smaller subproblems). Follow the 4-step framework every time: **(1) Define the state** (`dp[i]` means what?), **(2) Write the recurrence/transition**, **(3) Set base cases**, **(4) Optimize space** if only the previous row or last 2 variables are read.",
+      "analogy": {
+        "title": "Remembering Your Grocery Total",
+        "text": "If you already know items 1–5 cost $42, you do not re-scan them from scratch when item 6 lands in the cart — you simply compute `$42 + price[6]`."
+      },
+      "whenToUse": [
+        "Asking for \"how many ways\", \"minimum/maximum cost\", \"longest/shortest subsequence\", or \"is it possible (True/False)\".",
+        "Greedy fails on small counterexamples (e.g., Coin Change with coins `[1, 3, 4]` and target `6`).",
+        "Choices depend on previous choices (0/1 Knapsack, House Robber, Edit Distance)."
+      ],
+      "whenNotToUse": [
+        "You must output EVERY individual path/subset explicitly (use backtracking).",
+        "Greedy is provably optimal (faster and O(1) space)."
+      ]
+    },
+    "revisionSummary": "4-Step DP: State → Transition → Base Case → Order / Space Opt. Top-down (`@cache`) is fast to write; bottom-up avoids recursion limit and compresses 2D→1D (iterate capacity backwards for 0/1 knapsack, forwards for unbounded!).",
+    "triggers": [
+      {
+        "signal": "Count ways / min cost to reach step n",
+        "tryApproach": "1D DP (Fibonacci / House Robber style)",
+        "example": "Climbing Stairs (LC 70)"
+      },
+      {
+        "signal": "Pick items up to capacity W (each once vs unlimited)",
+        "tryApproach": "0/1 or Unbounded Knapsack DP",
+        "example": "Coin Change (LC 322)"
+      },
+      {
+        "signal": "Compare / align two strings s1 and s2",
+        "tryApproach": "2D DP on `(i, j)` indices",
+        "example": "Longest Common Subsequence (LC 1143)"
+      },
+      {
+        "signal": "Longest Increasing Subsequence (LIS)",
+        "tryApproach": "O(n²) DP or O(n log n) Patience Sorting (`bisect_left`)",
+        "example": "LIS (LC 300)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "1D DP (n states, O(1) trans)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n) or O(1)",
+        "note": "Space compresses to O(1) when lookback is bounded."
+      },
+      {
+        "operation": "2D DP (m × n states)",
+        "best": "O(m · n)",
+        "average": "O(m · n)",
+        "worst": "O(m · n)",
+        "space": "O(m · n) or O(n)",
+        "note": "Keep only previous row to reduce space to O(min(m, n))."
+      },
+      {
+        "operation": "LIS (Patience Sorting)",
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)",
+        "note": "Optimal CP/interview bound using bisect_left."
+      }
+    ],
+    "templates": [
+      {
+        "title": "1D Space-Optimized Tabulation (House Robber)",
+        "description": "Only depends on the previous two states: rob current + prev2, OR skip and keep prev1.",
+        "code": "def rob(nums: list[int]) -> int:\n    prev2, prev1 = 0, 0\n    for money in nums:\n        prev2, prev1 = prev1, max(prev1, prev2 + money)\n    return prev1"
+      },
+      {
+        "title": "Unbounded Knapsack (Coin Change — Min Coins)",
+        "description": "Forward loop over amount allows reusing the same coin multiple times.",
+        "code": "def coin_change(coins: list[int], amount: int) -> int:\n    INF = amount + 1\n    dp = [INF] * (amount + 1)\n    dp[0] = 0\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return -1 if dp[amount] == INF else dp[amount]"
+      },
+      {
+        "title": "Top-Down Memoization with @cache (2D LCS)",
+        "description": "Cleanest way to translate a recurrence directly into Python.",
+        "code": "from functools import cache\n\ndef longest_common_subsequence(s1: str, s2: str) -> int:\n    @cache\n    def dp(i: int, j: int) -> int:\n        if i == len(s1) or j == len(s2):\n            return 0\n        if s1[i] == s2[j]:\n            return 1 + dp(i + 1, j + 1)\n        return max(dp(i + 1, j), dp(i, j + 1))\n    return dp(0, 0)"
+      },
+      {
+        "title": "O(n log n) LIS (bisect_left)",
+        "description": "tails[k] stores the smallest ending value of any increasing subsequence of length k+1.",
+        "code": "from bisect import bisect_left\n\ndef length_of_lis(nums: list[int]) -> int:\n    tails: list[int] = []\n    for x in nums:\n        i = bisect_left(tails, x)  # strictly increasing (use bisect_right for non-decreasing)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "@cache requires hashable arguments",
+        "detail": "Pass integer indices or tuples to `functools.cache` (Python 3.9+), never lists or sets. Call `dp.cache_clear()` if reusing across test cases."
+      },
+      {
+        "title": "2D DP array initialization trap",
+        "detail": "Always write `[[0] * (n + 1) for _ in range(m + 1)]`, never `[[0] * (n + 1)] * (m + 1)`!"
+      },
+      {
+        "title": "0/1 vs Unbounded Knapsack loop direction",
+        "detail": "In 1D space-compressed knapsack: iterate capacity **BACKWARDS** (`range(W, w - 1, -1)`) for 0/1 (use each item once), and **FORWARDS** for unbounded (reuse allowed)."
+      }
+    ],
+    "pitfalls": [
+      "Missing or off-by-one base cases (e.g., `dp[0] = 0` for Coin Change vs `dp[0] = 1` for Coin Change II ways).",
+      "Referencing mutable global/outer state inside a `@cache` function (corrupts memoized results!).",
+      "Confusing `tails` in O(n log n) LIS with the actual subsequence (`len(tails)` is exact, the elements themselves may not be a valid subsequence!)."
+    ]
+  },
+  {
+    "id": "two-pointers",
+    "title": "Two Pointers",
+    "category": "patterns",
+    "shortDesc": "Move two indices toward each other or in lockstep to eliminate nested loops in O(n) time and O(1) space.",
+    "complete": true,
+    "tags": [
+      "sorted",
+      "palindrome",
+      "3sum",
+      "in-place",
+      "O(1) space"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "Two Pointers eliminates an inner O(n) loop by placing two indices on a sequence and moving them monotonically based on a comparison invariant. In **converging pointers**, `left` starts at `0` and `right` starts at `n - 1` (used on sorted arrays, palindromes, and Container With Most Water): each step proves one endpoint cannot be part of a better answer and discards it. In **same-direction pointers**, `read` scans ahead while `write` tracks the boundary of valid elements (deduplication, partitioning).",
+      "analogy": {
+        "title": "Pinching a Sorted Number Line",
+        "text": "If the smallest number plus the largest number is still too big, the largest number can NEVER pair with anything else to hit the target — so you safely cross it off and step `right` inward."
+      },
+      "whenToUse": [
+        "Sorted array pair/triplet sums (Two Sum II, 3Sum, 4Sum).",
+        "Palindrome checks or reversing sequences in-place.",
+        "Container With Most Water / Trapping Rain Water.",
+        "Removing duplicates or partitioning an array in O(1) extra space."
+      ],
+      "whenNotToUse": [
+        "Unsorted array where original indices must be preserved without sorting (use a Hash Map instead).",
+        "Subarray sum/substring constraints where you need window frequencies (use Sliding Window)."
+      ]
+    },
+    "revisionSummary": "Converging: `l, r = 0, len(nums) - 1; while l < r:`. Always prove why discarding `l` or `r` never misses the optimal answer. Sort first for 3Sum and skip duplicates carefully.",
+    "triggers": [
+      {
+        "signal": "Sorted array + find pair / triplet sum",
+        "tryApproach": "Converging Two Pointers",
+        "example": "3Sum (LC 15)"
+      },
+      {
+        "signal": "Palindrome check (ignoring non-alnum)",
+        "tryApproach": "Inward left/right pointers",
+        "example": "Valid Palindrome (LC 125)"
+      },
+      {
+        "signal": "Maximize area / trap water between vertical lines",
+        "tryApproach": "Move the shorter wall pointer inward",
+        "example": "Container With Most Water (LC 11)"
+      },
+      {
+        "signal": "Deduplicate sorted array in-place",
+        "tryApproach": "Slow write / fast read pointers",
+        "example": "Remove Duplicates (LC 26)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Two Pointers Scan",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Each pointer moves at most n steps."
+      },
+      {
+        "operation": "Sort + Two Pointers (e.g., 3Sum)",
+        "best": "O(n²)",
+        "average": "O(n²)",
+        "worst": "O(n²)",
+        "space": "O(1)",
+        "note": "Outer loop O(n) × inner two pointers O(n) dominates O(n log n) sort."
+      }
+    ],
+    "templates": [
+      {
+        "title": "3Sum (Sort + Converging Pointers + Deduplication)",
+        "description": "Skip duplicates for both the outer index i and inner pointers l, r.",
+        "code": "def three_sum(nums: list[int]) -> list[list[int]]:\n    nums.sort()\n    res: list[list[int]] = []\n    n = len(nums)\n    for i in range(n - 2):\n        if i > 0 and nums[i] == nums[i - 1]:\n            continue  # skip duplicate anchor\n        if nums[i] > 0:\n            break     # sorted: no triplet can sum to 0\n        l, r = i + 1, n - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1\n            else:\n                res.append([nums[i], nums[l], nums[r]])\n                l += 1; r -= 1\n                while l < r and nums[l] == nums[l - 1]:\n                    l += 1\n                while l < r and nums[r] == nums[r + 1]:\n                    r -= 1\n    return res"
+      },
+      {
+        "title": "Container With Most Water",
+        "description": "Width shrinks every step; moving the taller wall can only keep or reduce height, so always move the shorter wall.",
+        "code": "def max_area(height: list[int]) -> int:\n    l, r = 0, len(height) - 1\n    best = 0\n    while l < r:\n        h = min(height[l], height[r])\n        best = max(best, h * (r - l))\n        if height[l] < height[r]:\n            l += 1\n        else:\n            r -= 1\n    return best"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Always guard inner skip loops with l < r",
+        "detail": "Writing `while nums[l] == nums[l-1]: l += 1` without `l < r` can overshoot the end of the array and raise `IndexError`."
+      },
+      {
+        "title": "Use s.isalnum() for palindrome filtering",
+        "detail": "Built-in `ch.isalnum()` handles letters and digits cleanly (note it matches Unicode alphanumerics too; for strict ASCII use `isascii()`)."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting to sort the array before running converging pair-sum pointers.",
+      "Skipping duplicate elements inconsistently in 3Sum (either missing valid triplets or emitting duplicates).",
+      "Using `<=` instead of `<` when two pointers must reference DISTINCT indices."
+    ]
+  },
+  {
+    "id": "sliding-window",
+    "title": "Sliding Window",
+    "category": "patterns",
+    "shortDesc": "Maintain a dynamic or fixed contiguous subarray/substring window in O(n) time without nested loops.",
+    "complete": true,
+    "tags": [
+      "subarray",
+      "substring",
+      "contiguous",
+      "two pointers",
+      "O(n)",
+      "deque"
+    ],
+    "estimatedMinutes": 40,
+    "visualizer": "sliding-window",
+    "learn": {
+      "overview": "Sliding Window turns O(n²) brute-force checks over every contiguous subarray or substring into a single O(n) pass. Two indices (`left` and `right`) define a moving frame `[left, right]`. As `right` expands to include new elements, you incrementally update your window state; whenever the window violates (or satisfies) a constraint, you shrink `left` to restore the invariant. Because both pointers ONLY move forward, every element enters and exits the window at most once — guaranteeing **O(n)** total work even though there is a `while` loop nested inside the `for` loop!",
+      "analogy": {
+        "title": "A Moving Camera Frame Along a Film Strip",
+        "text": "Instead of re-counting everything inside every possible crop from scratch, you slide a frame one tile to the right: one new element enters on the right, and if needed, elements exit from the left."
+      },
+      "whenToUse": [
+        "Problem asks about a **contiguous** subarray or substring (never non-contiguous subsequences).",
+        "Goal is to optimize length (longest/shortest), count valid windows, or compute rolling max/sum.",
+        "Adding an element monotonically moves the window toward validity or invalidity (e.g., positive numbers only for sum targets)."
+      ],
+      "whenNotToUse": [
+        "Subarray sum problems with **negative numbers** (shrinking left does NOT guarantee sum decreases — use Prefix Sum + Hash Map instead!).",
+        "Elements can be chosen arbitrarily out of order / non-contiguously (consider DP, sorting, or hashing)."
+      ]
+    },
+    "revisionSummary": "Two pointers bounding `[l, r]`. Fixed size: add `r`, drop `r-k`. Variable longest: shrink while INVALID, update answer AFTER while. Variable shortest: shrink while VALID, update answer INSIDE while. Always O(n) amortized.",
+    "triggers": [
+      {
+        "signal": "Contiguous subarray + longest / shortest",
+        "tryApproach": "Variable-size Sliding Window",
+        "example": "Min Size Subarray Sum (LC 209)"
+      },
+      {
+        "signal": "Substring without repeating / at most K distinct",
+        "tryApproach": "Variable window + Counter/dict",
+        "example": "Longest Substring Without Repeating (LC 3)"
+      },
+      {
+        "signal": "Every window of size K (avg, sum, max)",
+        "tryApproach": "Fixed window (or monotonic deque for max)",
+        "example": "Sliding Window Maximum (LC 239)"
+      },
+      {
+        "signal": "Find permutation / anagram of P inside S",
+        "tryApproach": "Fixed window of len(P) + freq match",
+        "example": "Permutation in String (LC 567)"
+      },
+      {
+        "signal": "Smallest substring containing all chars of T",
+        "tryApproach": "Variable window + have/need counters",
+        "example": "Minimum Window Substring (LC 76)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Fixed-Size Window Scan",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "O(k) space if storing window elements or deque."
+      },
+      {
+        "operation": "Variable-Size Window",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(m)",
+        "note": "Both pointers only advance; at most 2n steps total. m = alphabet size."
+      },
+      {
+        "operation": "Monotonic Deque Window Max",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(k)",
+        "note": "Each element pushed and popped from deque at most once."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Fixed-Size Window (Rolling Sum / Max Average)",
+        "description": "Build the initial window of size k, then slide by adding nums[r] and removing nums[r - k].",
+        "code": "def find_max_average(nums: list[int], k: int) -> float:\n    window_sum = sum(nums[:k])\n    best = window_sum\n    for r in range(k, len(nums)):\n        window_sum += nums[r] - nums[r - k]\n        best = max(best, window_sum)\n    return best / k"
+      },
+      {
+        "title": "Variable Window — Longest Valid (Expand & Repair)",
+        "description": "Shrink while the window is invalid; update answer AFTER the while loop.",
+        "code": "def length_of_longest_substring(s: str) -> int:\n    seen: set[str] = set()\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        while ch in seen:\n            seen.remove(s[left])\n            left += 1\n        seen.add(ch)\n        best = max(best, right - left + 1)\n    return best"
+      },
+      {
+        "title": "Variable Window — Shortest Valid (Shrink While Valid)",
+        "description": "Positive numbers only: update answer INSIDE the while loop before shrinking.",
+        "code": "def min_subarray_len(target: int, nums: list[int]) -> int:\n    left = 0\n    curr_sum = 0\n    best = float('inf')\n    for right, num in enumerate(nums):\n        curr_sum += num\n        while curr_sum >= target:\n            best = min(best, right - left + 1)\n            curr_sum -= nums[left]\n            left += 1\n    return 0 if best == float('inf') else int(best)"
+      },
+      {
+        "title": "Fixed Window — Monotonic Deque (Window Max)",
+        "description": "Store indices in decreasing value order so dq[0] is always the current window maximum.",
+        "code": "from collections import deque\n\ndef max_sliding_window(nums: list[int], k: int) -> list[int]:\n    dq: deque[int] = deque()\n    ans: list[int] = []\n    for r, num in enumerate(nums):\n        while dq and nums[dq[-1]] <= num:\n            dq.pop()\n        dq.append(r)\n        if dq[0] <= r - k:\n            dq.popleft()\n        if r >= k - 1:\n            ans.append(nums[dq[0]])\n    return ans"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Use collections.deque, never list.pop(0)",
+        "detail": "`list.pop(0)` shifts all remaining elements in O(n) time, silently turning your O(n) window into O(n²). `deque.popleft()` is strictly O(1)."
+      },
+      {
+        "title": "Delete zero-count keys from dicts",
+        "detail": "When tracking distinct characters with a dict, decrementing `counts[ch]` to 0 leaves the key present — `len(counts)` stays wrong unless you `del counts[ch]`."
+      },
+      {
+        "title": "Avoid slicing s[left:right+1] inside loops",
+        "detail": "Strings are immutable; slicing inside the loop copies O(k) characters every step. Track indices/counts and slice only once at the end."
+      }
+    ],
+    "pitfalls": [
+      "Using Sliding Window on subarray sum problems containing negative numbers (breaks monotonicity!).",
+      "Off-by-one window length: inclusive `[left, right]` has length `right - left + 1`, NOT `right - left`.",
+      "Updating `best` in the wrong place (AFTER while for longest valid, INSIDE while for shortest valid).",
+      "In the `last_idx` jump optimization for LC 3, forgetting `left = max(left, last_idx[ch] + 1)` which accidentally moves `left` backward!"
+    ]
+  },
+  {
+    "id": "fast-slow-pointers",
+    "title": "Fast & Slow Pointers",
+    "category": "patterns",
+    "shortDesc": "Floyd's tortoise and hare technique for cycle detection, cycle entry, and midpoints in O(1) space.",
+    "complete": true,
+    "tags": [
+      "cycle",
+      "linked list",
+      "midpoint",
+      "floyd",
+      "O(1) space"
+    ],
+    "estimatedMinutes": 25,
+    "learn": {
+      "overview": "Also known as **Floyd's Tortoise & Hare**, this pattern moves `slow` by 1 step and `fast` by 2 steps. If the sequence has no cycle, `fast` reaches the end and `slow` sits right at the **midpoint**. If there IS a cycle, `fast` closes the gap by 1 node per step inside the loop and is mathematically guaranteed to meet `slow`. To find the **exact start of the cycle**: reset one pointer to `head`, keep the other at the meeting point, and advance both 1 step at a time — they meet at the cycle entrance.",
+      "analogy": {
+        "title": "Two Runners on a Circular Track",
+        "text": "If the track ends at a finish line, the fast runner finishes right as the slow runner hits halfway. If the track loops forever, the faster runner must eventually lap the slower runner."
+      },
+      "whenToUse": [
+        "Detecting a cycle or finding the cycle entry in a linked list (O(1) space).",
+        "Finding the middle node of a singly linked list in one pass.",
+        "Detecting cycles in implicit number sequences (Happy Number, Find the Duplicate Number LC 287)."
+      ],
+      "whenNotToUse": [
+        "Random-access arrays where `len(arr) // 2` is already O(1)."
+      ]
+    },
+    "revisionSummary": "`while fast and fast.next: slow = slow.next; fast = fast.next.next`. Meet ⇒ cycle! Reset one pointer to `head` and walk 1 step each to find cycle entrance.",
+    "triggers": [
+      {
+        "signal": "Cycle detection / cycle entry in O(1) space",
+        "tryApproach": "Floyd's Fast & Slow Pointers",
+        "example": "Linked List Cycle II (LC 142)"
+      },
+      {
+        "signal": "Middle of linked list / palindrome list",
+        "tryApproach": "Fast/Slow to find midpoint, reverse second half",
+        "example": "Middle of the Linked List (LC 876)"
+      },
+      {
+        "signal": "Array of n+1 ints in [1..n] with one duplicate (O(1) space)",
+        "tryApproach": "Treat i -> nums[i] as linked list + Floyd",
+        "example": "Find the Duplicate Number (LC 287)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Cycle Detection / Entry",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Zero hash set memory required."
+      },
+      {
+        "operation": "Find Midpoint",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Single pass over the list."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Detect Cycle & Find Cycle Entrance (LC 142)",
+        "description": "Phase 1 finds meeting point inside cycle; Phase 2 finds exact entrance node.",
+        "code": "def detect_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            ptr = head\n            while ptr is not slow:\n                ptr = ptr.next\n                slow = slow.next\n            return ptr\n    return None"
+      },
+      {
+        "title": "Find Midpoint (First Middle on Even Length)",
+        "description": "Initialize fast = head.next when you want to cleanly split a list for Merge Sort.",
+        "code": "def find_mid_for_split(head):\n    slow, fast = head, head.next\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow  # left half ends here"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Use `is` for node identity",
+        "detail": "Always compare `slow is fast` (same node object in memory), not `slow.val == fast.val` (two distinct nodes can share the same value!)."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting `fast and fast.next` before `fast.next.next` (crashes with `AttributeError` on odd/even tails).",
+      "Infinite recursion in Merge Sort on a 2-node list when splitting at the SECOND middle instead of the FIRST middle."
+    ]
+  },
+  {
+    "id": "prefix-sum",
+    "title": "Prefix Sum",
+    "category": "patterns",
+    "shortDesc": "Precompute running totals for O(1) range sum queries and exact-sum subarray counting with negative numbers.",
+    "complete": true,
+    "tags": [
+      "range sum",
+      "running total",
+      "subarray",
+      "difference array",
+      "2D prefix"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "Prefix Sum precomputes `pref[i]` = sum of the first `i` elements (`nums[0..i-1]`, with `pref[0] = 0`). Once built in O(n), ANY range sum `nums[l..r]` (inclusive) is answered in **O(1)** via `pref[r + 1] - pref[l]`. Pairing Prefix Sum with a Hash Map solves exact-sum subarray counting (`sum(l..r) == k` ⇔ `pref[r+1] - pref[l] == k`) **even when negative numbers exist** — where Sliding Window fails! In competitive programming, the inverse idea — a **Difference Array** — applies thousands of range-add updates `[l, r] += val` in O(1) each.",
+      "analogy": {
+        "title": "Highway Mile Markers",
+        "text": "You do not measure the road between mile marker 40 and mile marker 95 with a tape measure — you simply subtract `95 - 40 = 55`."
+      },
+      "whenToUse": [
+        "Many range-sum queries on a static array (or 2D matrix).",
+        "Counting/finding subarrays with exact sum `k` or divisible by `k` when **negative numbers** are allowed.",
+        "Range-add updates on a static array (Difference Array trick)."
+      ],
+      "whenNotToUse": [
+        "Interleaved point updates and range-sum queries (use a Fenwick Tree / Binary Indexed Tree or Segment Tree)."
+      ]
+    },
+    "revisionSummary": "`pref` has length `n + 1` with `pref[0] = 0`. Range `[l, r]` = `pref[r + 1] - pref[l]`. With Hash Map: seed `counts = {0: 1}`! Subarray divisible by `k`: store `prefix % k`.",
+    "triggers": [
+      {
+        "signal": "Multiple range sum queries on immutable array",
+        "tryApproach": "1D or 2D Prefix Sum array",
+        "example": "Range Sum Query (LC 303)"
+      },
+      {
+        "signal": "Subarrays with exact sum k (negatives allowed!)",
+        "tryApproach": "Prefix Sum + frequency Hash Map `{0: 1}`",
+        "example": "Subarray Sum Equals K (LC 560)"
+      },
+      {
+        "signal": "Subarray sum divisible by k",
+        "tryApproach": "Prefix Sum modulo k + Hash Map `{0: 1}`",
+        "example": "Subarray Sums Divisible by K (LC 974)"
+      },
+      {
+        "signal": "Many range updates [l, r] += delta",
+        "tryApproach": "Difference Array (diff[l] += d; diff[r+1] -= d)",
+        "example": "Corporate Flight Bookings (LC 1109)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Build 1D Prefix Sum",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)",
+        "note": "Single linear pass."
+      },
+      {
+        "operation": "Query Range [l, r]",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Just pref[r + 1] - pref[l]."
+      },
+      {
+        "operation": "Build / Query 2D Prefix",
+        "best": "O(m·n) / O(1)",
+        "average": "O(m·n) / O(1)",
+        "worst": "O(m·n) / O(1)",
+        "space": "O(m·n)",
+        "note": "Inclusion-exclusion principle."
+      }
+    ],
+    "templates": [
+      {
+        "title": "1D Prefix Sum with itertools.accumulate",
+        "description": "initial=0 creates the leading sentinel zero cleanly.",
+        "code": "from itertools import accumulate\n\nnums = [3, 1, 4, 1, 5]\npref = list(accumulate(nums, initial=0))  # [0, 3, 4, 8, 9, 14]\n# Sum of inclusive range [l=1, r=3] (1 + 4 + 1 = 6)\nrange_sum = pref[3 + 1] - pref[1]"
+      },
+      {
+        "title": "Difference Array (O(1) Range Additions)",
+        "description": "Apply all range updates in O(1) each, then prefix-sum once at the end.",
+        "code": "def apply_range_adds(n: int, updates: list[tuple[int, int, int]]) -> list[int]:\n    diff = [0] * (n + 1)\n    for l, r, delta in updates:\n        diff[l] += delta\n        diff[r + 1] -= delta\n    return list(accumulate(diff[:-1]))"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Python modulo is always non-negative for positive k",
+        "detail": "In Python, `-1 % 5 == 4` (unlike C++/Java where `-1 % 5 == -1`). That makes prefix-modulo hash maps extra clean in Python!"
+      }
+    ],
+    "pitfalls": [
+      "Forgetting to seed `{0: 1}` (misses every valid subarray starting at index 0).",
+      "Off-by-one indexing between 0-indexed `nums` and 1-indexed `pref` (`pref[r + 1] - pref[l]`).",
+      "Using `nums[l:r+1]` slicing in a query loop instead of prefix sum (turns O(1) into O(n))."
+    ]
+  },
+  {
+    "id": "monotonic-stack",
+    "title": "Monotonic Stack",
+    "category": "patterns",
+    "shortDesc": "Maintain a strictly increasing or decreasing stack to answer next-greater/smaller queries in O(n) total.",
+    "complete": true,
+    "tags": [
+      "next greater",
+      "histogram",
+      "temperatures",
+      "stack",
+      "amortized O(n)"
+    ],
+    "estimatedMinutes": 35,
+    "learn": {
+      "overview": "A Monotonic Stack stores elements (almost always **indices**) in sorted order — either strictly increasing or strictly decreasing. Whenever a new element arrives and breaks that order, you pop every element that it \"resolves\" and record their answer right then. Even though there is a `while` loop inside the `for` loop, each index is pushed once and popped at most once, so the entire pass is **strictly O(n)**.",
+      "analogy": {
+        "title": "Buildings Blocking the View",
+        "text": "Picture waiting days in a line until a warmer day shows up. When a scorching day arrives, it instantly answers every cooler day waiting behind it — and those resolved days leave the line forever."
+      },
+      "whenToUse": [
+        "\"Next greater element\", \"previous smaller element\", or span/distance to the next larger/smaller value.",
+        "Largest Rectangle in Histogram, Maximal Rectangle, Stock Span, Remove K Digits."
+      ],
+      "whenNotToUse": [
+        "Finding global median/kth element (use heaps or sorting)."
+      ]
+    },
+    "revisionSummary": "Store **indices**, not values (`i - j` gives width/distance, `nums[j]` gives value). Next Greater ⇒ monotonic **decreasing** stack. Next Smaller ⇒ monotonic **increasing** stack. Time/Space O(n).",
+    "triggers": [
+      {
+        "signal": "Next greater / warmer / taller element",
+        "tryApproach": "Monotonic Decreasing Stack (indices)",
+        "example": "Daily Temperatures (LC 739)"
+      },
+      {
+        "signal": "Largest rectangle / max area in histogram",
+        "tryApproach": "Monotonic Increasing Stack + sentinel 0",
+        "example": "Largest Rectangle in Histogram (LC 84)"
+      },
+      {
+        "signal": "Remove K digits to make smallest number",
+        "tryApproach": "Monotonic Increasing Stack of digits",
+        "example": "Remove K Digits (LC 402)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Full Array Pass",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)",
+        "note": "Each index pushed once and popped at most once."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Daily Temperatures (Next Greater Distance)",
+        "description": "Monotonic decreasing stack of unresolved day indices.",
+        "code": "def daily_temperatures(temps: list[int]) -> list[int]:\n    ans = [0] * len(temps)\n    stack: list[int] = []  # indices with strictly/non-increasing temps\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()\n            ans[j] = i - j\n        stack.append(i)\n    return ans"
+      },
+      {
+        "title": "Largest Rectangle in Histogram",
+        "description": "Append a sentinel 0 height so every bar gets flushed and calculated cleanly.",
+        "code": "def largest_rectangle_area(heights: list[int]) -> int:\n    stack: list[int] = []\n    best = 0\n    for i, h in enumerate(heights + [0]):\n        while stack and heights[stack[-1]] >= h:\n            height = heights[stack.pop()]\n            width = i if not stack else i - stack[-1] - 1\n            best = max(best, height * width)\n        stack.append(i)\n    return best"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Store indices, not values!",
+        "detail": "An index gives you both the value (`arr[j]`) and the span/width (`i - j`)."
+      },
+      {
+        "title": "Append a sentinel to flush remaining items",
+        "detail": "Iterating over `heights + [0]` forces all bars remaining in the stack to pop and compute their area without duplicating the while loop after the for loop."
+      }
+    ],
+    "pitfalls": [
+      "Using `<` vs `<=` incorrectly when duplicates exist (can double-count subarrays in Sum of Subarray Minimums LC 907!).",
+      "Width formula off-by-one in Histogram: when stack is non-empty, width is `i - stack[-1] - 1`, NOT `i - stack[-1]`."
+    ]
+  },
+  {
+    "id": "merge-intervals",
+    "title": "Merge Intervals",
+    "category": "patterns",
+    "shortDesc": "Sort intervals by start time (or sweep-line events) to merge overlaps, detect conflicts, and schedule rooms.",
+    "complete": true,
+    "tags": [
+      "intervals",
+      "overlap",
+      "sort",
+      "scheduling",
+      "sweep line"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "Interval problems look messy until you **sort by start time** (`key=lambda x: x[0]`). Once sorted, you only ever need to compare the current interval `[s, e]` against the last merged interval `[ps, pe]`: they overlap iff `s <= pe`, and merging them updates the end to **`max(pe, e)`** (critical when one interval sits completely inside another!). For counting maximum simultaneous overlaps (Meeting Rooms II), use a **sweep line** (`+1` at start, `-1` at end) or a min-heap of end times.",
+      "analogy": {
+        "title": "Gluing Meeting Blocks on a Calendar",
+        "text": "Once meetings are sorted chronologically from morning to night, you walk down the list and glue together any block that starts before the previous block ends."
+      },
+      "whenToUse": [
+        "Merging overlapping intervals or inserting a new interval into a sorted list.",
+        "Checking if any meetings conflict or finding minimum meeting rooms required.",
+        "Finding minimum arrows/removals to eliminate overlaps (sort by **end time** — Greedy!)."
+      ],
+      "whenNotToUse": [
+        "Dynamic point-to-interval queries arriving online (use a sorted map or interval/segment tree)."
+      ]
+    },
+    "revisionSummary": "Sort by `start` to merge (`s <= merged[-1][1]` → `merged[-1][1] = max(..., e)`). Sort by `end` for max non-overlapping intervals! Use sweep-line events for peak overlap count.",
+    "triggers": [
+      {
+        "signal": "Merge overlapping ranges / busy slots",
+        "tryApproach": "Sort by start + linear merge",
+        "example": "Merge Intervals (LC 56)"
+      },
+      {
+        "signal": "Min meeting rooms / max concurrent events",
+        "tryApproach": "Sweep line (+1 start, -1 end) or min-heap of ends",
+        "example": "Meeting Rooms II (LC 253)"
+      },
+      {
+        "signal": "Max non-overlapping intervals / min removals",
+        "tryApproach": "Greedy: sort by END time",
+        "example": "Non-overlapping Intervals (LC 435)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Sort + Single Merge Pass",
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)",
+        "note": "Sorting dominates the O(n) merge loop."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Merge Overlapping Intervals",
+        "description": "Always guard empty input and take max() when extending end.",
+        "code": "def merge(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0][:]]\n    for s, e in intervals[1:]:\n        if s <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], e)\n        else:\n            merged.append([s, e])\n    return merged"
+      },
+      {
+        "title": "Sweep Line (Minimum Meeting Rooms)",
+        "description": "At ties, end (-1) sorts BEFORE start (+1) so back-to-back meetings reuse the same room!",
+        "code": "def min_meeting_rooms(intervals: list[list[int]]) -> int:\n    events: list[tuple[int, int]] = []\n    for s, e in intervals:\n        events.append((s, 1))\n        events.append((e, -1))\n    events.sort()  # (-1) comes before (+1) at same timestamp!\n    curr = best = 0\n    for _, delta in events:\n        curr += delta\n        best = max(best, curr)\n    return best"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Tie-breaking in sweep line",
+        "detail": "Tuple sorting puts `(5, -1)` before `(5, +1)`, which naturally frees a room ending at 5 before a new meeting starting at 5 takes it."
+      },
+      {
+        "title": "Copy intervals before mutating",
+        "detail": "Write `merged = [intervals[0][:]]` so mutating `merged[-1][1]` doesn't mutate the caller's input list."
+      }
+    ],
+    "pitfalls": [
+      "Overwriting `merged[-1][1] = e` without `max()` (breaks on nested intervals like `[1, 10]` and `[2, 3]`).",
+      "Sorting by start time instead of end time when maximizing non-overlapping intervals."
+    ]
+  },
+  {
+    "id": "cyclic-sort",
+    "title": "Cyclic Sort",
+    "category": "patterns",
+    "shortDesc": "Place numbers in range [1..n] or [0..n-1] directly at their home index in O(n) time and O(1) space.",
+    "complete": true,
+    "tags": [
+      "in-place",
+      "1..n",
+      "missing number",
+      "duplicate",
+      "O(1) space"
+    ],
+    "estimatedMinutes": 25,
+    "learn": {
+      "overview": "When an array of length `n` contains integers in a tight range like `[1, n]` or `[0, n - 1]`, the array itself doubles as a free hash table: value `v` belongs at its \"home index\" `v - 1` (or `v`). Walk index `i` from `0` to `n - 1`; while `nums[i]` is in range and NOT sitting at its home index, swap it directly into its home index! Every swap places at least one number into its final spot, so the total number of swaps across the entire algorithm is at most `n` — **O(n) time, O(1) space**.",
+      "analogy": {
+        "title": "Assigned Stadium Seating",
+        "text": "If every spectator holds a ticket numbered `1..N` matching seats `1..N`, you simply swap whoever is in the wrong seat straight into their own ticket number until everyone sits where they belong."
+      },
+      "whenToUse": [
+        "Unsorted array containing numbers in `[1, n]` or `[0, n]`.",
+        "Problem demands **O(n) time and O(1) extra space** to find missing or duplicate numbers."
+      ],
+      "whenNotToUse": [
+        "Array cannot be mutated (e.g., read-only constraint — use Floyd's Fast/Slow instead for LC 287).",
+        "Values span an arbitrary wide range with no `[1..n]` pigeonhole property."
+      ]
+    },
+    "revisionSummary": "Store `j = nums[i] - 1`. While `0 <= j < n and nums[i] != nums[j]`: swap `nums[i], nums[j]`; else `i += 1`. Second pass finds first `nums[i] != i + 1`.",
+    "triggers": [
+      {
+        "signal": "Numbers 1..n + missing/duplicate + O(1) space",
+        "tryApproach": "Cyclic Sort (swap to index v - 1)",
+        "example": "Find All Duplicates (LC 442)"
+      },
+      {
+        "signal": "Smallest missing positive integer in O(n)/O(1)",
+        "tryApproach": "Cyclic Sort ignoring <= 0 and > n",
+        "example": "First Missing Positive (LC 41)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Place + Scan",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "At most n swaps total across the entire while loop."
+      }
+    ],
+    "templates": [
+      {
+        "title": "First Missing Positive (LC 41 — Hard)",
+        "description": "Place every value in [1..n] at index v - 1; first index where nums[i] != i + 1 is the answer.",
+        "code": "def first_missing_positive(nums: list[int]) -> int:\n    n = len(nums)\n    i = 0\n    while i < n:\n        j = nums[i] - 1\n        if 0 <= j < n and nums[i] != nums[j]:\n            nums[i], nums[j] = nums[j], nums[i]\n        else:\n            i += 1\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Never swap directly using nums[nums[i]-1] on LHS!",
+        "detail": "In Python, `nums[i], nums[nums[i] - 1] = nums[nums[i] - 1], nums[i]` mutates `nums[i]` FIRST, so the second LHS index reads the NEW value and corrupts the array! Always compute `j = nums[i] - 1` first."
+      }
+    ],
+    "pitfalls": [
+      "Infinite loop on duplicate values if forgetting `nums[i] != nums[j]`.",
+      "Forgetting to return `n + 1` when every slot `1..n` is properly filled."
+    ]
+  },
+  {
+    "id": "top-k-elements",
+    "title": "Top K Elements",
+    "category": "patterns",
+    "shortDesc": "Extract the K largest, smallest, closest, or most frequent elements using bounded heaps, bucket sort, or quickselect.",
+    "complete": true,
+    "tags": [
+      "heap",
+      "bucket sort",
+      "quickselect",
+      "top k",
+      "O(n log k)"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "When you only care about the **top K** items out of `n`, sorting everything costs `O(n log n)` — wasteful when `k ≪ n`. Instead, keep a **min-heap of size K** for the K *largest* elements (it acts as a bouncer keeping the smallest of the top-K at `heap[0]`; any newcomer smaller than `heap[0]` is ignored). That drops time to **O(n log k)** and memory to **O(k)**. When keys are bounded frequencies (`1..n`), **Bucket Sort** reaches **O(n)**! And for Kth element in an unsorted array, **Quickselect** achieves **O(n) average** time.",
+      "analogy": {
+        "title": "VIP Top-10 High-Score Board",
+        "text": "You only track the top 10 scores. Whenever a new score beats the 10th-place cutoff at the bottom of the board, the old 10th place gets bumped out."
+      },
+      "whenToUse": [
+        "Kth largest/smallest element, K closest points to origin, Top K frequent words/numbers.",
+        "Streaming inputs where you can only hold K items in memory."
+      ],
+      "whenNotToUse": [
+        "When `k ≈ n` (just sort in O(n log n) with lower constant overhead)."
+      ]
+    },
+    "revisionSummary": "Top K **largest** ⇒ **MIN**-heap of size K (`O(n log k)`). Bounded frequencies ⇒ Bucket Sort (`O(n)`). Single Kth item ⇒ Quickselect (`O(n)` avg, `O(n²)` worst).",
+    "triggers": [
+      {
+        "signal": "Top K frequent elements",
+        "tryApproach": "Counter + Bucket Sort (O(n)) or Min-heap (O(n log k))",
+        "example": "Top K Frequent Elements (LC 347)"
+      },
+      {
+        "signal": "K closest points to origin",
+        "tryApproach": "Size-K max-heap (negated dist²)",
+        "example": "K Closest Points (LC 973)"
+      },
+      {
+        "signal": "Kth largest element in array",
+        "tryApproach": "Size-K min-heap or Quickselect",
+        "example": "Kth Largest Element (LC 215)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Size-K Heap",
+        "best": "O(n)",
+        "average": "O(n log k)",
+        "worst": "O(n log k)",
+        "space": "O(k)",
+        "note": "Great when k ≪ n or streaming."
+      },
+      {
+        "operation": "Bucket Sort (Freq 1..n)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)",
+        "note": "Optimal for Top K Frequent."
+      },
+      {
+        "operation": "Quickselect (random pivot)",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n²)",
+        "space": "O(1)",
+        "note": "Random pivot prevents adversarial O(n²)."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Top K Frequent Elements (O(n) Bucket Sort)",
+        "description": "Index buckets by frequency 0..n and collect backwards until k items are gathered.",
+        "code": "from collections import Counter\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    freq = Counter(nums)\n    buckets: list[list[int]] = [[] for _ in range(len(nums) + 1)]\n    for val, count in freq.items():\n        buckets[count].append(val)\n    res: list[int] = []\n    for count in range(len(buckets) - 1, 0, -1):\n        for val in buckets[count]:\n            res.append(val)\n            if len(res) == k:\n                return res\n    return res"
+      },
+      {
+        "title": "Size-K Min-Heap (K Largest Elements)",
+        "description": "Keep heap size bounded to K so memory stays O(k).",
+        "code": "import heapq\n\ndef k_largest(nums: list[int], k: int) -> list[int]:\n    heap: list[int] = []\n    for x in nums:\n        if len(heap) < k:\n            heapq.heappush(heap, x)\n        elif x > heap[0]:\n            heapq.heapreplace(heap, x)\n    return heap"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "heapq.nlargest / Counter.most_common exist",
+        "detail": "Great for concise Python code; in interviews mention how you'd implement it with a size-K heap or bucket sort without shortcuts."
+      },
+      {
+        "title": "Avoid sqrt() for distance comparisons",
+        "detail": "Use `x*x + y*y` instead of `math.sqrt(x*x + y*y)` — squaring preserves order and avoids floating-point overhead."
+      }
+    ],
+    "pitfalls": [
+      "Using a max-heap when tracking the Top K largest cutoff (you want a **min-heap** so the smallest candidate is evicted in O(log k)).",
+      "Forgetting `heapq.heapreplace(heap, x)` is faster than separate `heappop` + `heappush`."
+    ]
+  },
+  {
+    "id": "bit-manipulation",
+    "title": "Bit Manipulation",
+    "category": "patterns",
+    "shortDesc": "XOR cancellation, bitmasks, shifts, and parity identities for O(1) space and lightning-fast arithmetic.",
+    "complete": true,
+    "tags": [
+      "XOR",
+      "bitmask",
+      "AND",
+      "OR",
+      "shift",
+      "Kernighan"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "Bitwise operations manipulate integers directly at the binary bit level in O(1) CPU instructions. Master just **five core identities** to cover 95% of interview and CP problems: **(1)** `x ^ x = 0` and `x ^ 0 = x` (pairs cancel!), **(2)** `n & (n - 1)` clears the lowest set `1`-bit (powers of 2 satisfy `n > 0 and (n & (n - 1)) == 0`), **(3)** `n & -n` isolates the lowest set `1`-bit (used in Fenwick trees!), **(4)** `(n >> k) & 1` reads bit `k`, and **(5)** `n | (1 << k)` sets bit `k`.",
+      "analogy": {
+        "title": "Row of Light Switches",
+        "text": "XOR acts like flipping a switch: flipping any switch twice returns it to its original state, so every paired number vanishes leaving only the unpaired one lit."
+      },
+      "whenToUse": [
+        "Finding a single unique number among duplicates in O(1) space.",
+        "Checking power of two, counting set bits, or reversing bits.",
+        "Bitmask DP / subset representation when `n ≤ 20`."
+      ],
+      "whenNotToUse": [
+        "Sets larger than ~30–60 elements (unless using Python's arbitrary-precision ints carefully or a `set`)."
+      ]
+    },
+    "revisionSummary": "`x ^ x = 0`, `x ^ 0 = x`. Clear lowest 1-bit: `n & (n - 1)`. Isolate lowest 1-bit: `n & -n`. Power of 2: `n > 0 and (n & (n - 1)) == 0`. Python built-in: `n.bit_count()` (3.10+).",
+    "triggers": [
+      {
+        "signal": "Every element appears twice except one (O(1) space)",
+        "tryApproach": "XOR all elements together",
+        "example": "Single Number (LC 136)"
+      },
+      {
+        "signal": "Count 1-bits / Hamming weight",
+        "tryApproach": "Kernighan loop `n &= n - 1` or `n.bit_count()`",
+        "example": "Number of 1 Bits (LC 191)"
+      },
+      {
+        "signal": "Check if power of 2",
+        "tryApproach": "`n > 0 and (n & (n - 1)) == 0`",
+        "example": "Power of Two (LC 231)"
+      },
+      {
+        "signal": "Add two integers without + or -",
+        "tryApproach": "sum = a ^ b, carry = (a & b) << 1",
+        "example": "Sum of Two Integers (LC 371)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Single bitwise op (&, |, ^, <<, >>)",
+        "best": "O(1)",
+        "average": "O(1)",
+        "worst": "O(1)",
+        "space": "O(1)",
+        "note": "Fixed-width word arithmetic."
+      },
+      {
+        "operation": "Count set bits (Kernighan)",
+        "best": "O(1)",
+        "average": "O(popcount)",
+        "worst": "O(log n)",
+        "space": "O(1)",
+        "note": "Runs exactly once per set 1-bit."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Single Number & Kernighan Set-Bit Count",
+        "description": "XOR cancels duplicates; n & (n - 1) strips the lowest set bit each iteration.",
+        "code": "def single_number(nums: list[int]) -> int:\n    ans = 0\n    for x in nums:\n        ans ^= x\n    return ans\n\ndef count_bits(n: int) -> int:\n    cnt = 0\n    while n:\n        n &= n - 1\n        cnt += 1\n    return cnt"
+      },
+      {
+        "title": "Iterate Submasks of a Bitmask (CP Classic)",
+        "description": "Visits every subset of mask in O(3ⁿ) total across all masks.",
+        "code": "sub = mask\nwhile sub:\n    # process sub\n    sub = (sub - 1) & mask"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "Python ints have INFINITE leading sign bits!",
+        "detail": "In Python, `~5 == -6` and negative numbers never terminate `while n:` with right shifts! For 32-bit interview problems (like LC 371), mask explicitly with `MASK = 0xFFFFFFFF`."
+      },
+      {
+        "title": "Operator precedence trap!",
+        "detail": "`==` binds TIGHTER than `&`, `|`, and `^`! Always wrap bitwise checks in parentheses: `(n & 1) == 0`, NOT `n & 1 == 0`."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting parentheses around bitwise expressions in comparisons.",
+      "Forgetting `n > 0` in Power of Two check (`0 & -1 == 0` would wrongly return `True`)."
+    ]
+  },
+  {
+    "id": "greedy",
+    "title": "Greedy",
+    "category": "patterns",
+    "shortDesc": "Commit to the locally optimal choice at each step when provably leading to a globally optimal solution.",
+    "complete": true,
+    "tags": [
+      "local optimal",
+      "scheduling",
+      "jump game",
+      "exchange argument",
+      "gas station"
+    ],
+    "estimatedMinutes": 30,
+    "learn": {
+      "overview": "A Greedy algorithm builds a solution by making the single best-looking local choice at each step and **never looking back**. Because greedy commits permanently, you should ALWAYS sanity-check it with a tiny counterexample (e.g., coins `[1, 3, 4]` for target `6`: greedy picks `4+1+1 = 3` coins, optimal is `3+3 = 2` coins → needs DP!). When greedy IS valid, it is usually proven via an **exchange argument** (swapping any non-greedy choice for the greedy one never worsens the answer) and runs in crisp O(n) or O(n log n) time with O(1) space.",
+      "analogy": {
+        "title": "Booking the Most Meetings in One Room",
+        "text": "To squeeze as many meetings as possible into a single conference room, always pick the meeting that **finishes earliest** — leaving the maximum remaining time for future meetings."
+      },
+      "whenToUse": [
+        "Maximum non-overlapping intervals (sort by **end time**).",
+        "Jump Game reachability / minimum jumps (track running `farthest`).",
+        "Gas Station circular tour (reset start whenever running tank drops below 0).",
+        "Huffman coding, Kruskal MST, Dijkstra shortest path."
+      ],
+      "whenNotToUse": [
+        "Local choice blocks better global combinations (e.g., 0/1 Knapsack, arbitrary Coin Change → use DP)."
+      ]
+    },
+    "revisionSummary": "Always test a quick counterexample first! Max non-overlapping intervals: sort by **end time**. Jump Game: track `farthest`. Gas Station: check `sum(gas) >= sum(cost)` then reset start when `tank < 0`.",
+    "triggers": [
+      {
+        "signal": "Can reach the end / min jumps in array",
+        "tryApproach": "Greedy running farthest reach",
+        "example": "Jump Game (LC 55)"
+      },
+      {
+        "signal": "Max non-overlapping intervals / min arrows",
+        "tryApproach": "Sort by END time and pick earliest finish",
+        "example": "Non-overlapping Intervals (LC 435)"
+      },
+      {
+        "signal": "Circular gas station starting index",
+        "tryApproach": "Greedy tank reset when negative",
+        "example": "Gas Station (LC 134)"
+      },
+      {
+        "signal": "Maximum contiguous subarray sum",
+        "tryApproach": "Kadane's Algorithm (reset curr when < 0)",
+        "example": "Maximum Subarray (LC 53)"
+      }
+    ],
+    "complexities": [
+      {
+        "operation": "Linear Greedy / Kadane",
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)",
+        "note": "Single pass, no extra memory."
+      },
+      {
+        "operation": "Sort-Based Greedy",
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(1)",
+        "note": "Dominated by sort."
+      }
+    ],
+    "templates": [
+      {
+        "title": "Kadane's Algorithm (Maximum Subarray Sum)",
+        "description": "Extend the current subarray if helpful, otherwise restart fresh at the current element.",
+        "code": "def max_subarray(nums: list[int]) -> int:\n    curr = best = nums[0]\n    for x in nums[1:]:\n        curr = max(x, curr + x)\n        best = max(best, curr)\n    return best"
+      },
+      {
+        "title": "Jump Game (Reachability)",
+        "description": "Track the farthest index reachable from any visited position.",
+        "code": "def can_jump(nums: list[int]) -> bool:\n    farthest = 0\n    for i, jump in enumerate(nums):\n        if i > farthest:\n            return False\n        farthest = max(farthest, i + jump)\n    return True"
+      },
+      {
+        "title": "Gas Station (Unique Valid Start)",
+        "description": "If total gas >= total cost, a solution exists; resetting on negative tank finds it in one pass.",
+        "code": "def can_complete_circuit(gas: list[int], cost: list[int]) -> int:\n    if sum(gas) < sum(cost):\n        return -1\n    tank = start = 0\n    for i in range(len(gas)):\n        tank += gas[i] - cost[i]\n        if tank < 0:\n            tank = 0\n            start = i + 1\n    return start"
+      }
+    ],
+    "pythonGotchas": [
+      {
+        "title": "All-negative arrays in Kadane's",
+        "detail": "Initializing `best = 0` wrongly returns `0` for `[-5, -2, -9]`. Always initialize `curr = best = nums[0]`!"
+      }
+    ],
+    "pitfalls": [
+      "Blindly applying greedy without checking a counterexample (e.g., Coin Change `[1, 3, 4]`, target `6`).",
+      "Sorting intervals by start time instead of end time when maximizing non-overlapping count."
+    ]
+  }
+]
